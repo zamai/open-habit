@@ -50,6 +50,7 @@
 		B85A1DDE3AD5C35585AFC051 /* OpenHabitWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 38BA391909BE888F0144AD0D /* OpenHabitWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		B8ECC6B946F245C3210F389F /* HabitEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92D8B16028A1C167D86F734A /* HabitEditor.swift */; };
 		C0B1DB153D3240BCA5FBF7A1 /* OpenHabitCore in Frameworks */ = {isa = PBXBuildFile; productRef = CFA001260E814B07646529BA /* OpenHabitCore */; };
+		C3DFABBA53E99738AA6BACBB /* ScheduleUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C291A010555B4B075CEA835 /* ScheduleUITests.swift */; };
 		C5237B463C2C8C3E1C9E9065 /* SharedCloudSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8ADB9C3783F74670F327D0E7 /* SharedCloudSync.swift */; };
 		D0F21A1DD851B73574D7D79E /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = B0662758E894912B6B7DD97D /* PrivacyInfo.xcprivacy */; };
 		D3C0542C24C5ECA79EA4B7D5 /* WatchSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5A69FF11BF0EC7700786572 /* WatchSync.swift */; };
@@ -128,6 +129,7 @@
 		08CE54FF173592E32D6B5418 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		0DC598873FCAEF5C6242E2C9 /* HabitWidgetContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HabitWidgetContent.swift; sourceTree = "<group>"; };
 		0F6881D13A3A75264CAC9AF7 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		1C291A010555B4B075CEA835 /* ScheduleUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleUITests.swift; sourceTree = "<group>"; };
 		23415D4CDEA5722AE5FB0FBC /* OpenHabitWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenHabitWidgets.swift; sourceTree = "<group>"; };
 		366C96F85D6309FA8CDA9DA1 /* OpenHabitCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = OpenHabitCore; path = OpenHabitCore; sourceTree = SOURCE_ROOT; };
 		369B2205DF7BED0C3A469B66 /* OpenHabitUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = OpenHabitUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -306,6 +308,7 @@
 				DC317774604784BA1C1D0DC3 /* DeleteConfirmationUITests.swift */,
 				48EB354A3D7F83C66032EE69 /* HabitDetailUITests.swift */,
 				628DF07485DBFC431E79B585 /* ImportUITests.swift */,
+				1C291A010555B4B075CEA835 /* ScheduleUITests.swift */,
 				A5747915384329576A5C93E2 /* SharedHabitJoinUITests.swift */,
 				629B9C172642BD503791ECE0 /* WidgetUITests.swift */,
 			);
@@ -617,6 +620,7 @@
 				83A045439E89FAD829C9A608 /* DeleteConfirmationUITests.swift in Sources */,
 				11A0CB4D232A50EA5BB4BED8 /* HabitDetailUITests.swift in Sources */,
 				EDC8C5667542AD1D62AD3F46 /* ImportUITests.swift in Sources */,
+				C3DFABBA53E99738AA6BACBB /* ScheduleUITests.swift in Sources */,
 				4CBC419B1F076F012192B70B /* SharedHabitJoinUITests.swift in Sources */,
 				3E070FBB0EBC0DD82715AFAD /* WidgetUITests.swift in Sources */,
 			);

@@ -7,14 +7,21 @@ public extension Dataset {
 
         switch goal.period {
         case .daily:
-            var cursor = date
-            if !isCompleted(habit, on: cursor) {
-                cursor = calendar.date(byAdding: .day, value: -1, to: cursor)!
+            // Rest Days neither extend nor break a daily streak: walk scheduled days only.
+            func previousScheduled(_ day: Date) -> Date {
+                var cursor = calendar.date(byAdding: .day, value: -1, to: day)!
+                for _ in 0..<7 where !habit.isScheduled(on: cursor) {
+                    cursor = calendar.date(byAdding: .day, value: -1, to: cursor)!
+                }
+                return cursor
             }
+            var cursor = date
+            if !habit.isScheduled(on: cursor) { cursor = previousScheduled(cursor) }
+            else if !isCompleted(habit, on: cursor) { cursor = previousScheduled(cursor) }
             var result = 0
             while isCompleted(habit, on: cursor) {
                 result += 1
-                cursor = calendar.date(byAdding: .day, value: -1, to: cursor)!
+                cursor = previousScheduled(cursor)
             }
             return result
         case .weekly:
@@ -31,12 +38,13 @@ public extension Dataset {
         }
     }
 
+    /// Completed scheduled days in the week; a logged Rest Day is a bonus and isn't counted.
     func completedDays(for habit: Habit, inWeekContaining date: Date) -> Int {
         let calendar = trackingCalendar
         let start = startOfWeek(containing: date, calendar: calendar)
         return (0..<7).reduce(into: 0) { total, offset in
             let day = calendar.date(byAdding: .day, value: offset, to: start)!
-            if isCompleted(habit, on: day) { total += 1 }
+            if habit.isScheduled(on: day) && isCompleted(habit, on: day) { total += 1 }
         }
     }
 

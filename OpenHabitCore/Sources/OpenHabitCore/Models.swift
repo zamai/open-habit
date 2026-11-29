@@ -46,6 +46,25 @@ public struct Settings: Codable, Equatable, Sendable {
     public var examplesDismissed = false
     public init() {}
 }
+public extension Settings {
+    /// Calendar weekday (1 = Sunday) that starts a week in the app.
+    var firstWeekday: Int {
+        switch weekStart { case .system: Calendar.current.firstWeekday; case .monday: 2; case .sunday: 1 }
+    }
+}
+public extension Habit {
+    static let weekdaysOnly = [2, 3, 4, 5, 6]
+    static let weekendsOnly = [1, 7]
+    /// "Every day", "Weekdays", "Weekends" or "Mon, Wed, Fri", ordered from `firstWeekday`.
+    func scheduleSummary(firstWeekday: Int = Calendar.current.firstWeekday) -> String {
+        guard let weekdays else { return "Every day" }
+        if weekdays == Self.weekdaysOnly { return "Weekdays" }
+        if weekdays == Self.weekendsOnly { return "Weekends" }
+        let symbols = Calendar.current.shortWeekdaySymbols
+        let ordered: [Int] = (0..<7).map { (offset: Int) -> Int in (offset + firstWeekday - 1) % 7 + 1 }
+        return ordered.filter { weekdays.contains($0) }.map { symbols[$0 - 1] }.joined(separator: ", ")
+    }
+}
 public struct HabitCategory: Codable, Identifiable, Equatable, Sendable {
     public var id: UUID
     public var name: String
@@ -66,11 +85,32 @@ public struct Habit: Codable, Identifiable, Equatable, Sendable {
     public var streakGoal: StreakGoal? = nil
     public var categoryIDs: [UUID]? = nil
     public var counter: Counter? = nil
+    /// Calendar weekdays the Habit is scheduled on (1 = Sunday … 7 = Saturday), sorted.
+    /// Missing means every day. Other days are Rest Days.
+    public var weekdays: [Int]? = nil
     public var createdAt: Date
     public var archived: Bool
-    public init(id: UUID = UUID(), name: String = "", emoji: String = "🌱", detail: String = "", color: HabitColor = .green, target: Int = 1, streakGoal: StreakGoal? = nil, counter: Counter? = nil, createdAt: Date = Date(), archived: Bool = false) {
+    public init(id: UUID = UUID(), name: String = "", emoji: String = "🌱", detail: String = "", color: HabitColor = .green, target: Int = 1, streakGoal: StreakGoal? = nil, counter: Counter? = nil, weekdays: [Int]? = nil, createdAt: Date = Date(), archived: Bool = false) {
         self.id = id; self.name = name; self.emoji = emoji; self.detail = detail
-        self.color = color; self.target = target; self.streakGoal = streakGoal; self.counter = counter; self.createdAt = createdAt; self.archived = archived
+        self.color = color; self.target = target; self.streakGoal = streakGoal; self.counter = counter; self.weekdays = weekdays; self.createdAt = createdAt; self.archived = archived
+    }
+    /// How many days a week the Habit is scheduled on.
+    public var scheduledDaysPerWeek: Int { weekdays?.count ?? 7 }
+    public func isScheduled(onWeekday weekday: Int) -> Bool { weekdays?.contains(weekday) ?? true }
+    public func isScheduled(on date: Date) -> Bool {
+        guard weekdays != nil else { return true }
+        var calendar = Calendar(identifier: .gregorian); calendar.timeZone = .current
+        return isScheduled(onWeekday: calendar.component(.weekday, from: date))
+    }
+    /// Whether a local calendar date ("2026-11-29") is a scheduled day rather than a Rest Day.
+    public func isScheduled(_ day: String) -> Bool {
+        guard weekdays != nil else { return true }
+        return LocalDay.date(day).map { isScheduled(on: $0) } ?? true
+    }
+    /// Stores a schedule in canonical form: every day is `nil`, otherwise sorted unique weekdays.
+    public static func normalizedWeekdays(_ days: some Sequence<Int>) -> [Int]? {
+        let set = Set(days).filter { (1...7).contains($0) }
+        return set.count == 7 || set.isEmpty ? nil : set.sorted()
     }
     /// The amount one tap adds.
     public var step: Int { counter?.step ?? 1 }
@@ -92,7 +132,11 @@ public struct Habit: Codable, Identifiable, Equatable, Sendable {
     public func validate() throws {
         try counter?.validate()
         guard customColorRGB.map({ $0 <= 0xFFFFFF }) ?? true else { throw HabitError.invalidHabit }
-        guard streakGoal.map({ $0.period == .daily ? $0.target == 1 : (1...7).contains($0.target) }) ?? true else { throw HabitError.invalidHabit }
+        if let weekdays {
+            guard !weekdays.isEmpty, weekdays.count < 7, weekdays == Array(Set(weekdays)).sorted(),
+                  weekdays.allSatisfy({ (1...7).contains($0) }) else { throw HabitError.invalidHabit }
+        }
+        guard streakGoal.map({ $0.period == .daily ? $0.target == 1 : (1...scheduledDaysPerWeek).contains($0.target) }) ?? true else { throw HabitError.invalidHabit }
         if let goal = streakGoal, let amount = goal.amount {
             guard counter != nil, goal.amountRange.contains(amount) else { throw HabitError.invalidHabit }
         }

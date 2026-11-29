@@ -98,6 +98,33 @@ struct HabitEditor: View {
                     }
                 }
                 Section {
+                    Picker("Schedule", selection: specificDays) {
+                        Text("Every day").tag(false)
+                        Text("Specific days").tag(true)
+                    }
+                    .pickerStyle(.segmented)
+                    .accessibilityIdentifier("schedule-mode")
+                    if habit.weekdays != nil {
+                        WeekdayPicker(selection: weekdaySelection, firstWeekday: model.data.settings.firstWeekday, tint: habit.tint)
+                        HStack(spacing: 8) {
+                            ForEach([("Weekdays", Habit.weekdaysOnly), ("Weekends", Habit.weekendsOnly)], id: \.0) { name, days in
+                                Button(name) { weekdaySelection.wrappedValue = days }
+                                    .buttonStyle(.bordered).buttonBorderShape(.capsule)
+                                    .tint(habit.weekdays == days ? habit.tint : .secondary)
+                                    .font(.subheadline.weight(.semibold))
+                                    .accessibilityIdentifier("schedule-\(name.lowercased())")
+                                    .accessibilityAddTraits(habit.weekdays == days ? .isSelected : [])
+                            }
+                        }
+                    }
+                } header: { Text("Schedule") } footer: {
+                    if habit.weekdays == nil {
+                        Text("Shows up every day.")
+                    } else {
+                        Text("\(habit.scheduledDaysPerWeek) days a week. Other days are rest days: the Habit waits on the overview and rest days never break a streak.")
+                    }
+                }
+                Section {
                     Toggle("Track a streak", isOn: streakEnabled)
                     if habit.streakGoal != nil {
                         Picker("Streak period", selection: streakPeriod) {
@@ -109,7 +136,7 @@ struct HabitEditor: View {
                             StreakAmountField(title: goal.period == .daily ? "Daily goal" : "Weekly goal", unit: counter.unit,
                                               value: streakAmount, range: goal.amountRange, step: counter.step)
                         } else if habit.streakGoal?.period == .weekly {
-                            Stepper("Weekly Goal: \(habit.streakGoal?.target ?? 3) days", value: weeklyStreakTarget, in: 1...7)
+                            Stepper("Weekly Goal: \(habit.streakGoal?.target ?? 3) days", value: weeklyStreakTarget, in: 1...habit.scheduledDaysPerWeek)
                         }
                     }
                 } header: { Text("Streak Goal") } footer: {
@@ -262,7 +289,7 @@ struct HabitEditor: View {
         Binding(
             get: { habit.streakGoal?.period ?? .daily },
             set: { period in
-                habit.streakGoal = StreakGoal(period: period, target: period == .weekly ? 3 : 1, amount: habit.counter.map(\.step))
+                habit.streakGoal = StreakGoal(period: period, target: period == .weekly ? min(3, habit.scheduledDaysPerWeek) : 1, amount: habit.counter.map(\.step))
             }
         )
     }
@@ -271,11 +298,60 @@ struct HabitEditor: View {
         Binding(get: { habit.streakGoal?.amount ?? habit.step }, set: { habit.streakGoal?.amount = $0 })
     }
 
+    private var specificDays: Binding<Bool> {
+        Binding(get: { habit.weekdays != nil }, set: { weekdaySelection.wrappedValue = $0 ? Habit.weekdaysOnly : Array(1...7) })
+    }
+
+    /// Setting all seven days turns the schedule back into Every day; a weekly goal shrinks to fit.
+    private var weekdaySelection: Binding<[Int]> {
+        Binding(
+            get: { habit.weekdays ?? Array(1...7) },
+            set: { days in
+                habit.weekdays = Habit.normalizedWeekdays(days)
+                if let goal = habit.streakGoal, goal.period == .weekly, habit.counter == nil, goal.target > habit.scheduledDaysPerWeek {
+                    habit.streakGoal = StreakGoal(period: .weekly, target: habit.scheduledDaysPerWeek)
+                }
+            }
+        )
+    }
+
     private var weeklyStreakTarget: Binding<Int> {
         Binding(
             get: { habit.streakGoal?.target ?? 3 },
             set: { habit.streakGoal = StreakGoal(period: .weekly, target: $0) }
         )
+    }
+}
+
+/// Seven round day toggles, like Calendar's custom repeat. At least one day stays selected.
+private struct WeekdayPicker: View {
+    @Binding var selection: [Int]
+    let firstWeekday: Int
+    let tint: Color
+    var body: some View {
+        let symbols = Calendar.current.veryShortWeekdaySymbols
+        let names = Calendar.current.weekdaySymbols
+        HStack(spacing: 6) {
+            ForEach((0..<7).map { ($0 + firstWeekday - 1) % 7 + 1 }, id: \.self) { weekday in
+                let on = selection.contains(weekday)
+                Button {
+                    if on { if selection.count > 1 { selection.removeAll { $0 == weekday } } }
+                    else { selection.append(weekday) }
+                } label: {
+                    Text(symbols[weekday - 1])
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(on ? .white : .primary)
+                        .frame(maxWidth: .infinity, minHeight: 40)
+                        .background(on ? tint : Color(.tertiarySystemFill), in: Circle())
+                }
+                .buttonStyle(.plain)
+                .sensoryFeedback(.selection, trigger: on)
+                .accessibilityLabel(names[weekday - 1])
+                .accessibilityIdentifier("weekday-\(weekday)")
+                .accessibilityAddTraits(on ? [.isSelected, .isButton] : .isButton)
+            }
+        }
+        .padding(.vertical, 4)
     }
 }
 

@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Habit Schedule Concepts</title>
+<style>
+:root{--bg:#F2F2F7;--card:#fff;--ink:#000;--ink2:#6b6b70;--ink3:#b0b0b6;--sep:#e3e3e8;--tint:#F07A2E;--tintSoft:#fdeee4;--green:#34C759}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{padding:4px 0 24px}
+h2{font-size:16px;margin:0 0 2px}
+.tag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:var(--tint);border-radius:6px;padding:2px 7px;margin-bottom:6px}
+.tag.alt{background:#8e8e93}
+.notes{font-size:12.5px;line-height:1.45;opacity:.85;margin:4px 0 10px}
+.notes ul{margin:4px 0 0;padding-left:16px}
+.row{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start;margin-bottom:28px}
+.concept{width:330px;max-width:100%}
+.phone{color:#000;width:330px;background:var(--bg);border-radius:40px;border:9px solid #1c1c1e;overflow:hidden}
+.status{height:36px;display:flex;justify-content:space-between;align-items:center;padding:0 24px;font-weight:600;font-size:13px}
+.nav{display:flex;justify-content:space-between;align-items:center;padding:2px 12px 8px}
+.pill{background:#fff;border-radius:999px;padding:7px 12px;font-size:14px;color:var(--green);box-shadow:0 1px 6px rgba(0,0,0,.06)}
+.pill.b{font-weight:600}
+.circ{width:34px;height:34px;border-radius:50%;background:#fff;display:grid;place-items:center;color:var(--green);font-size:17px;box-shadow:0 1px 6px rgba(0,0,0,.06)}
+.navtitle{font-weight:600;font-size:14px}
+.content{padding:0 14px 18px}
+.sh{font-size:12px;color:var(--ink2);margin:14px 4px 5px;font-weight:600}
+.group{background:#fff;border-radius:14px;overflow:hidden}
+.cell{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;font-size:14px;border-bottom:1px solid var(--sep)}
+.cell:last-child{border-bottom:0}
+.cell .val{color:var(--ink2);display:flex;gap:6px;align-items:center}
+.chev{color:var(--ink3);font-weight:600}
+.check{color:var(--tint);font-weight:700}
+.foot{font-size:11.5px;color:var(--ink2);margin:5px 6px 0;line-height:1.4}
+.seg{display:flex;background:#e6e6eb;border-radius:9px;padding:2px}
+.seg span{flex:1;text-align:center;font-size:12.5px;font-weight:600;padding:5px 0;border-radius:7px;color:#333}
+.seg span.on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.days{display:flex;justify-content:space-between;gap:4px}
+.d{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:600;background:#eeeef2;color:#555}
+.d.on{background:var(--tint);color:#fff}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;background:#eeeef2;color:#444}
+.chip.on{background:var(--tintSoft);color:var(--tint)}
+.hdrrow{display:flex;gap:12px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--sep)}
+/* overview */
+.date{font-size:11px;letter-spacing:.12em;color:var(--ink2);font-weight:600;margin:6px 4px 2px}
+.big{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:0 4px 12px}
+.hc{background:#fff;border-radius:20px;padding:12px 12px 10px;margin-bottom:10px}
+.hc.rest{background:#f8f8fa}
+.hch{display:flex;gap:10px;align-items:center}
+.hch .e{font-size:26px}
+.hch .t{flex:1;min-width:0}
+.hch .n{font-weight:700;font-size:15px}
+.hch .s{font-size:12px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cb{width:44px;height:44px;border-radius:13px;border:2.5px solid var(--c);flex:none}
+.cb.done{background:var(--c);display:grid;place-items:center;color:#fff;font-weight:800}
+.off{flex:none;font-size:11px;font-weight:600;color:var(--ink2);background:#ececf0;border-radius:999px;padding:5px 9px;display:flex;gap:4px;align-items:center}
+.badge{display:inline-flex;gap:3px;align-items:center;font-size:11px;font-weight:600;color:var(--ink2);margin-top:3px}
+.grid{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,9px);gap:2.5px;margin-top:10px;justify-content:end}
+.g{width:9px;height:9px;border-radius:2.5px;background:var(--soft)}
+.g.f{background:var(--c)}
+.g.x{background:transparent;display:grid;place-items:center}
+.g.x::after{content:"";width:3px;height:3px;border-radius:50%;background:#d4d4da}
+.g.today{outline:1.5px solid #333;outline-offset:-1px}
+.groupLbl{font-size:12px;font-weight:600;color:var(--ink2);margin:14px 4px 6px;display:flex;justify-content:space-between}
+/* calendar */
+.ttl{display:flex;gap:10px;align-items:center;margin:4px 2px 4px}
+.ttl .e{font-size:34px}.ttl .n{font-size:26px;font-weight:800}
+.sched{display:inline-flex;gap:4px;align-items:center;font-size:11.5px;font-weight:600;color:var(--tint);background:var(--tintSoft);border-radius:999px;padding:3px 9px;margin:4px 2px 10px}
+.metrics{display:flex;gap:8px;margin-bottom:12px}
+.m{background:#fff;border-radius:14px;padding:9px 12px;flex:1}
+.m b{display:block;color:var(--tint);font-size:19px}.m span{font-size:11px;color:var(--ink2)}
+.calh{text-align:center;font-weight:700;font-size:14px;margin:4px 0 8px;display:flex;justify-content:space-between;padding:0 6px}
+.calh i{color:var(--green);font-style:normal}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.cal .w{text-align:center;font-size:10.5px;color:var(--ink2);font-weight:600}
+.cd{aspect-ratio:1;border-radius:10px;display:grid;place-items:center;font-size:13px;background:#efe7e2}
+.cd.f{background:var(--tint);color:#fff;font-weight:600}
+.cd.x{background:transparent;border:1.5px dashed #d6d6dc;color:var(--ink3)}
+.cd.xf{background:var(--tint);color:#fff;font-weight:600;box-shadow:inset 0 0 0 2px #fff;outline:1.5px dashed var(--tint)}
+.cd.today{outline:2px solid var(--tint)}
+.cd.fut{opacity:.4}
+.cd.e{background:transparent}
+.legend{display:flex;gap:12px;font-size:11px;color:var(--ink2);margin-top:10px;flex-wrap:wrap}
+.legend span{display:flex;gap:5px;align-items:center}
+.lg{width:12px;height:12px;border-radius:4px;display:inline-block}
+.rules{font-size:13px;line-height:1.5;max-width:700px}
+.rules table{border-collapse:collapse;width:100%;font-size:12.5px;margin-top:6px}
+.rules td{border-top:1px solid var(--border,#ddd);padding:6px 8px 6px 0;vertical-align:top}
+.rules td:first-child{font-weight:600;white-space:nowrap;width:150px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ROW 1: editor -->
+<div class="row">
+  <div class="concept">
+    <span class="tag">Recommended · A</span>
+    <h2>Habit Settings: “Repeat” row like Reminders</h2>
+    <div class="notes">A new <b>Schedule</b> section between Daily Target and Streak Goal. A single row, defaulting to <b>Every Day</b>; the value reads like Reminders (“Weekdays”, “Mon, Wed, Fri”).</div>
+    <div class="phone">
+      <div class="status"><span>9:41</span><span>●●● ▬</span></div>
+      <div class="nav"><span class="pill">Cancel</span><span class="navtitle">Edit Habit</span><span class="pill b">Save</span></div>
+      <div class="content">
+        <div class="group"><div class="hdrrow"><span style="font-size:26px">💼</span><span style="font-size:15px">Inbox zero</span></div><div class="cell" style="color:var(--ink2)">Clear work email before lunch.</div></div>
+        <div class="sh">DAILY TARGET</div>
+        <div class="group"><div class="cell">Daily Target: 1 <span class="val">— | +</span></div></div>
+        <div class="sh">SCHEDULE</div>
+        <div class="group"><div class="cell"><span>Repeat</span><span class="val">Weekdays <span class="chev">›</span></span></div></div>
+        <div class="foot">Shows up and counts Monday to Friday. Other days are rest days: they never break a streak.</div>
+        <div class="sh">STREAK GOAL</div>
+        <div class="group"><div class="cell">Track a streak <span class="val" style="color:var(--green)">●</span></div><div class="cell">Daily streak · counts scheduled days</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="concept">
+    <span class="tag">A · pushed screen</span>
+    <h2>Repeat picker</h2>
+    <div class="notes">Presets like Reminders, then a Calendar-style weekday picker for anything else. Picking a day pattern that matches a preset snaps back to it (Mon–Fri shows as “Weekdays”).</div>
+    <div class="phone">
+      <div class="status"><span>9:41</span><span>●●● ▬</span></div>
+      <div class="nav"><span class="circ">‹</span><span class="navtitle">Repeat</span><span style="width:34px"></span></div>
+      <div class="content">
+        <div class="group" style="margin-top:8px">
+          <div class="cell">Every Day <span></span></div>
+          <div class="cell">Weekdays <span class="check">✓</span></div>
+          <div class="cell">Weekends <span></span></div>
+          <div class="cell">Custom <span></span></div>
+        </div>
+        <div class="sh">ON THESE DAYS</div>
+        <div class="group" style="padding:12px">
+          <div class="days"><span class="d on">M</span><span class="d on">T</span><span class="d on">W</span><span class="d on">T</span><span class="d on">F</span><span class="d">S</span><span class="d">S</span></div>
+        </div>
+        <div class="foot">Tap a day to add or remove it. The row starts on your first day of week (Settings). At least one day stays on.</div>
+        <div class="foot" style="margin-top:12px">Changing the schedule re-reads all past Habit Days, like the Daily Target does.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ROW 2: alt editor + overview -->
+<div class="row">
+  <div class="concept">
+    <span class="tag alt">Alternative · B</span>
+    <h2>Inline weekday chips</h2>
+    <div class="notes">Everything in the form, no extra screen: a segmented switch, then the seven day circles appear inline. One fewer tap, but a longer form and no named presets.</div>
+    <div class="phone">
+      <div class="status"><span>9:41</span><span>●●● ▬</span></div>
+      <div class="nav"><span class="pill">Cancel</span><span class="navtitle">New Habit</span><span class="pill b">Create</span></div>
+      <div class="content">
+        <div class="sh">SCHEDULE</div>
+        <div class="group" style="padding:12px">
+          <div class="seg"><span>Every day</span><span class="on">Specific days</span></div>
+          <div class="days" style="margin-top:12px"><span class="d on">M</span><span class="d on">T</span><span class="d on">W</span><span class="d on">T</span><span class="d on">F</span><span class="d">S</span><span class="d">S</span></div>
+          <div class="chips" style="margin-top:12px"><span class="chip on">Weekdays</span><span class="chip">Weekends</span><span class="chip">Every day</span></div>
+        </div>
+        <div class="foot">5 days a week. Rest days never break a streak.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="concept">
+    <span class="tag">Overview on a rest day</span>
+    <h2>Sunday, Nov 29</h2>
+    <div class="notes">Today's Habits stay on top. A Habit with no session today drops into a <b>Rest today</b> group: its card is muted and the Completion Button becomes an “Off today” label, so it can't be checked by accident. In the Completion Grid, rest days are small dots instead of empty squares, so they don't read as misses.</div>
+    <div class="phone">
+      <div class="status"><span>9:41</span><span>●●● ▬</span></div>
+      <div class="nav"><span class="circ">⚙︎</span><span></span><span class="circ">+</span></div>
+      <div class="content">
+        <div class="date">SUNDAY, NOVEMBER 29</div>
+        <div class="big">A little, every day.</div>
+        <div class="hc" style="--c:#3B82F6;--soft:#e6effd">
+          <div class="hch"><span class="e">💧</span><div class="t"><div class="n">Drink water</div><div class="s">Stay hydrated throughout the day.</div></div><span class="cb"></span></div>
+          <div class="grid" data-g="every"></div>
+        </div>
+        <div class="groupLbl"><span>REST TODAY</span><span>1</span></div>
+        <div class="hc rest" style="--c:#F07A2E;--soft:#fbe9dd">
+          <div class="hch" style="opacity:.75"><span class="e">💼</span><div class="t"><div class="n">Inbox zero</div><div class="s">Clear work email before lunch.</div><div class="badge">🔥 12 days · Weekdays</div></div><span class="off">☾ Off today</span></div>
+          <div class="grid" data-g="weekdays"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ROW 3: detail -->
+<div class="row">
+  <div class="concept">
+    <span class="tag">Habit Detail</span>
+    <h2>Month Calendar with rest days</h2>
+    <div class="notes">Rest days get a dashed outline and no fill. You can still tap one here to log it (did it on a Saturday anyway); it shows filled with a dashed ring, counts toward Month Total, and never breaks or needs to extend the streak.</div>
+    <div class="phone">
+      <div class="status"><span>9:41</span><span>●●● ▬</span></div>
+      <div class="nav"><span class="circ">‹</span><span class="navtitle">Habit Detail</span><span class="circ">≡</span></div>
+      <div class="content">
+        <div class="ttl"><span class="e">💼</span><span class="n">Inbox zero</span></div>
+        <span class="sched">↻ Weekdays</span>
+        <div class="metrics"><div class="m"><b>12</b><span>Day streak</span></div><div class="m"><b>17</b><span>Nov Total</span></div><div class="m"><b>17/20</b><span>Scheduled days</span></div></div>
+        <div class="calh"><i>‹</i><span>November 2026</span><i>›</i></div>
+        <div class="cal" id="cal"></div>
+        <div class="legend"><span><i class="lg" style="background:#F07A2E"></i>Done</span><span><i class="lg" style="background:#efe7e2"></i>Missed</span><span><i class="lg" style="border:1.5px dashed #ccc"></i>Rest day</span><span><i class="lg" style="background:#F07A2E;outline:1.5px dashed #F07A2E;outline-offset:1px"></i>Bonus day</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="concept rules" style="width:330px">
+    <span class="tag">Rules</span>
+    <h2>How a schedule behaves</h2>
+    <table>
+      <tr><td>Default</td><td>Every Day. Existing Habits stay as they are.</td></tr>
+      <tr><td>Overview</td><td>Off-day Habits go to “Rest today”; no quick logging.</td></tr>
+      <tr><td>Widgets &amp; Watch</td><td>Same “Off today” state, no tap-to-log.</td></tr>
+      <tr><td>Habit Detail</td><td>Any past day can still be logged (bonus day).</td></tr>
+      <tr><td>Daily streak</td><td>Counts scheduled days only. Fri → Mon is unbroken.</td></tr>
+      <tr><td>Weekly streak</td><td>Goal max = scheduled days per week (5 for Weekdays).</td></tr>
+      <tr><td>Shared Habits</td><td>Schedule is part of the common definition; Owner sets it.</td></tr>
+      <tr><td>Backups</td><td>New optional field; old backups load as Every Day.</td></tr>
+    </table>
+  </div>
+</div>
+
+</div>
+<script>
+// Completion grids: 7 rows (Mon..Sun) x 22 weeks; today = Sunday of the last week
+document.querySelectorAll('.grid').forEach(el=>{
+  const wk = el.dataset.g==='weekdays';
+  let seed = wk?7:3; const rnd=()=>{seed=(seed*9301+49297)%233280;return seed/233280};
+  for(let c=0;c<22;c++)for(let r=0;r<7;r++){
+    const t=document.createElement('i'); t.className='g';
+    const rest = wk && r>=5;
+    if(rest) t.classList.add('x');
+    else if(rnd()<(wk?(c>18?1:.8):.55)) t.classList.add('f');
+    if(c===21&&r===6){t.classList.add('today');}
+    el.appendChild(t);
+  }
+});
+// November 2026: Nov 1 is a Sunday; Monday-start; today 29
+const cal=document.getElementById('cal');
+'MTWTFSS'.split('').forEach(w=>{const d=document.createElement('div');d.className='w';d.textContent=w;cal.appendChild(d)});
+for(let i=0;i<6;i++){const e=document.createElement('div');e.className='cd e';cal.appendChild(e)}
+const missed=[3,10,17];const bonus=[14];
+for(let n=1;n<=30;n++){
+  const d=document.createElement('div');d.textContent=n;
+  const dow=(n+5)%7; // 0=Mon
+  const rest=dow>=5;
+  let c='cd';
+  if(n>29) c+=' fut';
+  else if(rest) c+= bonus.includes(n)?' xf':' x';
+  else if(!missed.includes(n)) c+=' f';
+  if(n===29) c+=' today';
+  d.className=c;cal.appendChild(d);
+}
+</script>
+</body>
+</html>

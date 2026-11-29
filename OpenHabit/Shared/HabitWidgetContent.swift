@@ -109,8 +109,12 @@ struct HabitWidgetContent: View {
                     let today = LocalDay.string(date) == LocalDay.string(entry.date)
                     let day = entry.data.day(habit.id, LocalDay.string(date))
                     let tile = RecentDayTile(day: day, target: habit.target, color: habit.tint, today: today, size: tileSide,
-                                             intensity: habit.counter == nil ? nil : habit.intensity(day.count, reference: reference))
-                    if today {
+                                             intensity: habit.counter == nil ? nil : habit.intensity(day.count, reference: reference),
+                                             rest: !habit.isScheduled(on: date))
+                    if today && !habit.isScheduled(on: date) {
+                        Link(destination: URL(string: "openhabit://habit/\(habit.id.uuidString)")!) { RestGlyph(size: tileSide) }
+                            .accessibilityLabel("\(habit.name), rest day today")
+                    } else if today {
                         let count = entry.data.day(habit.id, LocalDay.string(date)).count
                         Button(intent: ToggleHabitIntent(id: habit.id)) {
                             CompletionGlyph(count: count, target: habit.target, color: habit.tint, size: tileSide,
@@ -152,7 +156,16 @@ struct HabitWidgetContent: View {
         return String(Calendar.current.shortWeekdaySymbols[index].prefix(2))
     }
 
-    private func widgetButton(_ habit: Habit, size: CGFloat) -> some View {
+    @ViewBuilder private func widgetButton(_ habit: Habit, size: CGFloat) -> some View {
+        if habit.isScheduled(on: entry.date) {
+            toggleButton(habit, size: size)
+        } else {
+            RestGlyph(size: size).frame(minWidth: 44, minHeight: 44)
+                .accessibilityLabel("\(habit.name), rest day today")
+        }
+    }
+
+    private func toggleButton(_ habit: Habit, size: CGFloat) -> some View {
         let count = entry.data.day(habit.id, LocalDay.string(entry.date)).count
         return Button(intent: ToggleHabitIntent(id: habit.id)) {
             CompletionGlyph(count: count, target: habit.target, color: habit.tint, size: size, counterStep: habit.counter?.step)
@@ -186,10 +199,13 @@ private struct RecentDayTile: View {
     let size: CGFloat
     /// Set for Counter Habits: the tile shows the amount, shaded against the Habit's history.
     var intensity: Double? = nil
+    var rest = false
 
     var body: some View {
         ZStack {
-            if let intensity {
+            if rest && day.count == 0 {
+                Circle().fill(color.opacity(0.3)).frame(width: size * 0.3, height: size * 0.3)
+            } else if let intensity {
                 RoundedRectangle(cornerRadius: size * 0.22)
                     .fill(color.opacity(day.count == 0 ? 0.20 : 0.28 + 0.72 * intensity))
                 if day.count > 0 {
@@ -250,7 +266,8 @@ struct WidgetHistory: View {
                 let path = Path(roundedRect: rect, cornerRadius: side * 0.25)
                 let intensity = habit.intensity(cell.day.count, reference: reference)
                 let opacity = cell.day.count == 0 ? 0.22 : 0.35 + 0.65 * intensity
-                context.fill(path, with: .color(habit.tint.opacity(opacity)))
+                if cell.day.count == 0 && !cell.scheduled { RestTile.draw(in: rect, color: habit.tint, context: context) }
+                else { context.fill(path, with: .color(habit.tint.opacity(opacity))) }
                 if habit.counter != nil {
                     TileAmount.draw(cell.day.count, in: rect, intensity: intensity, color: .white, context: context)
                 }
@@ -264,7 +281,7 @@ struct WidgetHistory: View {
         .accessibilityHidden(true)
     }
 
-    private var cells: [(day: HabitDay, today: Bool)] {
+    private var cells: [(day: HabitDay, today: Bool, scheduled: Bool)] {
         var calendar = Calendar(identifier: .gregorian)
         switch data.settings.weekStart {
         case .system: calendar.firstWeekday = Calendar.current.firstWeekday
@@ -277,7 +294,7 @@ struct WidgetHistory: View {
         return (0..<(weeks * 7)).map { offset in
             let date = calendar.date(byAdding: .day, value: offset - weeks * 7 + 1, to: last)!
             let key = LocalDay.string(date)
-            return (key > today ? HabitDay() : data.day(habit.id, key), key == today)
+            return (key > today ? HabitDay() : data.day(habit.id, key), key == today, habit.isScheduled(on: date))
         }
     }
 }

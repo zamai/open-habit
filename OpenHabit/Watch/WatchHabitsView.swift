@@ -127,7 +127,8 @@ private struct WatchHabitRow: View {
                         let tile = data.day(habit.id, LocalDay.string(day))
                         DayTile(day: tile, target: habit.target,
                                 color: habit.tint, today: offset == 6, emptyColor: .white.opacity(0.28),
-                                intensity: habit.counter == nil ? nil : habit.intensity(tile.count, reference: counterScales[habit.id]?.reference))
+                                intensity: habit.counter == nil ? nil : habit.intensity(tile.count, reference: counterScales[habit.id]?.reference),
+                                rest: !habit.isScheduled(on: day))
                             .frame(width: 7, height: 7)
                     }
                 }.accessibilityHidden(true)
@@ -151,6 +152,14 @@ private struct WatchCompletionButton: View {
     var size: CGFloat = 42
 
     var body: some View {
+        if habit.isScheduled(on: Date()) { button } else {
+            RestGlyph(size: size).frame(minWidth: 44, minHeight: 44)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("\(habit.name), rest day today")
+        }
+    }
+
+    private var button: some View {
         Button { model.complete(habit.id) } label: {
             CompletionGlyph(count: count, target: habit.target, color: habit.tint, size: size, counterStep: habit.counter?.step)
                 .frame(minWidth: 44, minHeight: 44)

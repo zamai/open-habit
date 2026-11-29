@@ -73,6 +73,7 @@ run_suite ui "${XCODEBUILD[@]}" -resultBundlePath "$RUN_DIR/ui.xcresult" \
   -only-testing:OpenHabitUITests/SharedHabitJoinUITests \
   -only-testing:OpenHabitUITests/DeleteConfirmationUITests \
   -only-testing:OpenHabitUITests/HabitDetailUITests \
+  -only-testing:OpenHabitUITests/ScheduleUITests \
   test-without-building
 
 SUMMARY_PRINTED=1

@@ -31,6 +31,7 @@ Habit Settings (screen title: Edit Habit)
 ├── Habit Definition fields
 ├── Emoji Picker and Color Picker
 ├── Daily Target and Completion Preview
+├── Schedule: Every day or Specific days, Weekday Picker, Weekdays/Weekends presets
 ├── Streak Goal controls
 ├── Habit Actions: Private Habits
 └── Sharing Controls: Shared Habits
@@ -51,6 +52,8 @@ Habit Settings (screen title: Edit Habit)
 | Members Badge | Optional people icon and Member count | Identifies a Shared Habit. |
 | Completion Button | Colored squircle at the top right | Each tap adds one Completion today. A tap after reaching the Daily Target clears today's Completions: `0 → 1 → … → target → 0`. |
 | Compact Completion Grid | Small colored squares below the header | Tap anywhere in its area, including labels or gaps, to open Habit Detail. This does not log a Completion or select an individual day. Avoid “garden,” “candle area,” or “small calendar.” |
+
+| Rest today | Group below today's Habits | Habits whose Schedule skips today. Their cards are muted, show a Schedule Badge (repeat icon and days), and an **Off today** label replaces the Completion Button. In Completion Grids and widgets an unlogged Rest Day is a small dot; in the Month Calendar it has a dashed outline, filled when logged as a bonus day. |
 
 The Streak Badge and Members Badge appear only when applicable; the starter Habits in this screenshot do not have them.
 

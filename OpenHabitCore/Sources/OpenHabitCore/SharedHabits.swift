@@ -19,6 +19,7 @@ public struct SharedHabitDefinition: Codable, Equatable, Sendable {
     public var target: Int
     public var streakGoal: StreakGoal?
     public var counter: Counter? = nil
+    public var weekdays: [Int]? = nil
     public var weekStart: WeekStart
 
     public init(habit: Habit, weekStart: WeekStart) {
@@ -31,6 +32,7 @@ public struct SharedHabitDefinition: Codable, Equatable, Sendable {
         target = habit.target
         streakGoal = habit.streakGoal
         counter = habit.counter
+        weekdays = habit.weekdays
         self.weekStart = weekStart
     }
 
@@ -44,6 +46,7 @@ public struct SharedHabitDefinition: Codable, Equatable, Sendable {
         result.target = target
         result.streakGoal = streakGoal
         result.counter = counter
+        result.weekdays = weekdays
         result.archived = false
         return result
     }
@@ -52,6 +55,7 @@ public struct SharedHabitDefinition: Codable, Equatable, Sendable {
         var habit = Habit(name: name, emoji: emoji, detail: detail, color: color, target: target, streakGoal: streakGoal)
         habit.customColorRGB = customColorRGB
         habit.counter = counter
+        habit.weekdays = weekdays
         try habit.validate()
         guard weekStart != .system else { throw HabitError.invalidSharedHabit }
     }

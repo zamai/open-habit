@@ -65,16 +65,21 @@ struct OverviewView: View {
                             actions: { Button("Create a Habit") { sheet = .create }.buttonStyle(.borderedProminent) }
                         }
                         GlassGroup {
-                        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 16), count: !typeSize.isAccessibilitySize && (compact || sizeClass == .regular) ? 2 : 1), spacing: 16) {
-                            ForEach(displayedHabits) { habit in
-                                habitCard(habit, now: timeline.date)
-                                .transition(habitTransition)
-                                .onDrag { commitDraftOrder(); dragging = habit.id; UIImpactFeedbackGenerator(style: .medium).impactOccurred(); return NSItemProvider(object: habit.id.uuidString as NSString) }
-                                .onDrop(of: [.text], delegate: HabitDrop(target: habit.id, dragging: $dragging, draftOrder: $draftOrder, commit: commitDraftOrder, model: model))
-                                .contextMenu(menuItems: { if !reordering { quickMenu(habit) } })
-                                .accessibilityAction(named: "Move earlier") { move(habit.id, offset: -1) }
-                                .accessibilityAction(named: "Move later") { move(habit.id, offset: 1) }
+                        let today = LocalDay.string(timeline.date)
+                        // While reordering, every Habit stays in one list so its position is unambiguous.
+                        let resting = reordering ? [] : displayedHabits.filter { !$0.isScheduled(today) }
+                        habitGrid(displayedHabits.filter { reordering || $0.isScheduled(today) }, now: timeline.date)
+                        if !resting.isEmpty {
+                            HStack {
+                                Label("Rest today", systemImage: "moon.zzz")
+                                Spacer()
+                                Text("\(resting.count)").monospacedDigit()
                             }
+                            .font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
+                            .padding(.horizontal, 4).padding(.top, 4)
+                            .accessibilityElement(children: .combine)
+                            .accessibilityIdentifier("rest-today")
+                            habitGrid(resting, now: timeline.date)
                         }
                         }
                         Text("Small steps. Your own pace.").font(.footnote).foregroundStyle(.tertiary).frame(maxWidth: .infinity).padding(.vertical, 12)
@@ -144,6 +149,19 @@ struct OverviewView: View {
                 guard url.scheme == "openhabit", url.host == "habit", let id = UUID(uuidString: url.lastPathComponent) else { return }
                 model.reload(); path = [id]
             }
+            }
+        }
+    }
+    private func habitGrid(_ habits: [Habit], now: Date) -> some View {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 16), count: !typeSize.isAccessibilitySize && (compact || sizeClass == .regular) ? 2 : 1), spacing: 16) {
+            ForEach(habits) { habit in
+                habitCard(habit, now: now)
+                .transition(habitTransition)
+                .onDrag { commitDraftOrder(); dragging = habit.id; UIImpactFeedbackGenerator(style: .medium).impactOccurred(); return NSItemProvider(object: habit.id.uuidString as NSString) }
+                .onDrop(of: [.text], delegate: HabitDrop(target: habit.id, dragging: $dragging, draftOrder: $draftOrder, commit: commitDraftOrder, model: model))
+                .contextMenu(menuItems: { if !reordering { quickMenu(habit) } })
+                .accessibilityAction(named: "Move earlier") { move(habit.id, offset: -1) }
+                .accessibilityAction(named: "Move later") { move(habit.id, offset: 1) }
             }
         }
     }
@@ -305,8 +323,9 @@ struct HabitCard: View {
         LabeledHistoryGrid.leadingInset(fontSize: historyLabelFontSize, data: data)
     }
 
+    private var resting: Bool { !reordering && !habit.isScheduled(on: now) }
     private var hasDescription: Bool { !habit.detail.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
-    private var hasSupportingText: Bool { hasDescription || habit.streakGoal != nil || sharedMemberCount != nil || habit.counter != nil }
+    private var hasSupportingText: Bool { hasDescription || habit.streakGoal != nil || sharedMemberCount != nil || habit.counter != nil || habit.weekdays != nil }
 
     var body: some View {
         VStack(alignment: .leading, spacing: hasSupportingText ? 18 : 8) {
@@ -326,7 +345,7 @@ struct HabitCard: View {
                                     .font(.caption.monospacedDigit().weight(.semibold)).foregroundStyle(habit.tint)
                                     .contentTransition(.numericText())
                             }
-                            if habit.streakGoal != nil || sharedMemberCount != nil {
+                            if habit.streakGoal != nil || sharedMemberCount != nil || habit.weekdays != nil {
                                 ViewThatFits(in: .horizontal) {
                                     HStack(spacing: 8) { badges }.fixedSize(horizontal: true, vertical: false)
                                     VStack(alignment: .leading, spacing: 6) { badges }
@@ -337,6 +356,8 @@ struct HabitCard: View {
                 }.buttonStyle(.plain).accessibilityHint("Open Habit Detail")
                 if reordering {
                     ReorderHandle(size: 48)
+                } else if !habit.isScheduled(on: now) {
+                    RestDayLabel(habit: habit)
                 } else {
                     CompletionButton(habit: habit, count: data.day(habit.id, LocalDay.string(now)).count,
                                      action: complete, alignment: .trailing)
@@ -356,8 +377,9 @@ struct HabitCard: View {
                 .accessibilityIdentifier("history-\(habit.id.uuidString)")
         }
         .padding(18)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 26))
-        .overlay { RoundedRectangle(cornerRadius: 26).strokeBorder(habit.tint.opacity(0.12), lineWidth: 1) }
+        .opacity(resting ? 0.75 : 1)
+        .background(resting ? Color(.secondarySystemGroupedBackground).opacity(0.55) : Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 26))
+        .overlay { RoundedRectangle(cornerRadius: 26).strokeBorder(habit.tint.opacity(resting ? 0.06 : 0.12), lineWidth: 1) }
         .contentShape(RoundedRectangle(cornerRadius: 26))
         .transition(.blurReplace)
     }
@@ -376,6 +398,12 @@ struct HabitCard: View {
                 .background(habit.tint.opacity(0.12), in: Capsule())
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityLabel("Current streak: \(streak) \(unit)")
+        }
+        if habit.weekdays != nil {
+            Label(habit.scheduleSummary(firstWeekday: data.settings.firstWeekday), systemImage: "repeat")
+                .font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
+                .lineLimit(1)
+                .accessibilityLabel("Schedule: \(habit.scheduleSummary(firstWeekday: data.settings.firstWeekday))")
         }
         if let sharedMemberCount {
             Label("\(sharedMemberCount) \(sharedMemberCount == 1 ? "Member" : "Members")", systemImage: "person.2.fill")
@@ -441,6 +469,7 @@ struct CompactHabitCard: View {
     var reordering = false
     let open: () -> Void
     let complete: () -> Void
+    private var resting: Bool { !reordering && !habit.isScheduled(on: now) }
 
     var body: some View {
         GeometryReader { geometry in
@@ -462,9 +491,10 @@ struct CompactHabitCard: View {
             .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 26))
             .overlay {
                 RoundedRectangle(cornerRadius: 26)
-                    .fill(habit.tint.opacity(0.08)).allowsHitTesting(false)
+                    .fill(habit.tint.opacity(resting ? 0.03 : 0.08)).allowsHitTesting(false)
             }
-            .overlay { RoundedRectangle(cornerRadius: 26).strokeBorder(habit.tint.opacity(0.22), lineWidth: 1) }
+            .overlay { RoundedRectangle(cornerRadius: 26).strokeBorder(habit.tint.opacity(resting ? 0.1 : 0.22), lineWidth: 1) }
+            .opacity(resting ? 0.8 : 1)
         }.aspectRatio(1, contentMode: .fit)
             .contentShape(RoundedRectangle(cornerRadius: 26))
     }
@@ -506,6 +536,8 @@ struct CompactHabitCard: View {
                 .accessibilityHint("Open Habit Detail")
             if reordering {
                 ReorderHandle(size: 32)
+            } else if !habit.isScheduled(on: now) {
+                RestDayLabel(habit: habit, compact: true)
             } else {
                 CompletionButton(habit: habit, count: data.day(habit.id, LocalDay.string(now)).count,
                                  action: complete, alignment: .trailing, size: 32)
@@ -543,7 +575,8 @@ struct CompactHabitCard: View {
                     let rect = CGRect(x: CGFloat(column) * (side + 3), y: CGFloat(row) * (side + 3), width: side, height: side)
                     let path = Path(roundedRect: rect, cornerRadius: side * 0.22)
                     let intensity = habit.intensity(day.count, reference: reference)
-                    context.fill(path, with: .color(habit.tint.opacity(day.count == 0 ? 0.10 : 0.25 + 0.75 * intensity)))
+                    if day.count == 0 && !habit.isScheduled(on: date) { RestTile.draw(in: rect, color: habit.tint, context: context) }
+                    else { context.fill(path, with: .color(habit.tint.opacity(day.count == 0 ? 0.10 : 0.25 + 0.75 * intensity))) }
                     if habit.counter != nil {
                         TileAmount.draw(day.count, in: rect, intensity: intensity, color: habit.tint, context: context)
                     }

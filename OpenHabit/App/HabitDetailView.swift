@@ -28,6 +28,12 @@ struct HabitDetailView: View {
                                         .frame(maxWidth: .infinity, alignment: .leading)
                                 }
                                 if !habit.detail.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { Text(habit.detail).foregroundStyle(.secondary) }
+                                if habit.weekdays != nil {
+                                    Label(habit.scheduleSummary(firstWeekday: model.data.settings.firstWeekday), systemImage: "repeat")
+                                        .font(.subheadline.weight(.semibold)).foregroundStyle(habit.tint)
+                                        .accessibilityLabel("Schedule: \(habit.scheduleSummary(firstWeekday: model.data.settings.firstWeekday))")
+                                        .accessibilityIdentifier("habit-schedule")
+                                }
                                 if habit.archived { Label("Archived Habit", systemImage: "archivebox").font(.subheadline).foregroundStyle(.secondary) }
                                 if let state = model.sharedHabit(for: habit.id) {
                                     Label("\(state.snapshot.members.count) \(state.snapshot.members.count == 1 ? "Member" : "Members")", systemImage: "person.2.fill").font(.subheadline).foregroundStyle(.secondary)
@@ -251,6 +257,7 @@ private struct MonthCalendar: View {
                         let day = data.day(habit.id, key)
                         let intensity = habit.intensity(day.count, reference: counterScales[habit.id]?.reference)
                         let canSelect = key <= LocalDay.string()
+                        let rest = !habit.isScheduled(on: date)
                         Button { if canSelect { select(key) } } label: {
                             VStack(spacing: 0) {
                                 Text("\(index - offset + 1)").font(habit.counter == nil ? .body.monospacedDigit() : .caption2.monospacedDigit())
@@ -263,7 +270,9 @@ private struct MonthCalendar: View {
                                 }
                             }
                                 .frame(maxWidth: .infinity, minHeight: 44)
-                                .background(habit.tint.opacity(day.count == 0 ? 0.05 : 0.15 + intensity * 0.55), in: RoundedRectangle(cornerRadius: 12))
+                                .background(habit.tint.opacity(day.count == 0 ? (rest ? 0 : 0.05) : 0.15 + intensity * 0.55), in: RoundedRectangle(cornerRadius: 12))
+                                // Rest Days are outlined with a dash: empty means resting, filled means a bonus day.
+                                .overlay { if rest { RoundedRectangle(cornerRadius: 12).strokeBorder(habit.tint.opacity(day.count == 0 ? 0.3 : 0.9), style: StrokeStyle(lineWidth: 1.5, dash: [4, 3])).padding(day.count == 0 ? 0 : -3) } }
                                 .overlay { RoundedRectangle(cornerRadius: 12).strokeBorder(key == selected ? habit.tint : key == LocalDay.string() ? Color.primary.opacity(0.5) : .clear, lineWidth: key == selected ? 2 : 1) }
                                 .overlay(alignment: .bottom) { if !day.note.isEmpty { Circle().fill(.primary).frame(width: 4, height: 4).padding(.bottom, 3) } }
                         }.buttonStyle(CompletionStyle())
@@ -272,7 +281,7 @@ private struct MonthCalendar: View {
                             .highPriorityGesture(LongPressGesture(minimumDuration: 0.5).onEnded { _ in
                                 if canSelect { edit(key) }
                             })
-                            .accessibilityLabel("\(key), \(habit.counter == nil ? "\(day.count) Completions, target \(habit.target)" : habit.progressText(day.count))\(day.note.isEmpty ? "" : ", has Day Note")")
+                            .accessibilityLabel("\(key)\(rest ? ", rest day" : ""), \(habit.counter == nil ? "\(day.count) Completions, target \(habit.target)" : habit.progressText(day.count))\(day.note.isEmpty ? "" : ", has Day Note")")
                             .accessibilityHint(canSelect ? "Tap to add \(habit.counter == nil ? "a Completion" : "\(habit.step)"). Touch and hold to edit the Day Note." : "Future dates are read-only")
                             .accessibilityAddTraits(key == selected ? .isSelected : [])
                             .accessibilityAction(named: "Edit Habit Day") { if key <= LocalDay.string() { edit(key) } }

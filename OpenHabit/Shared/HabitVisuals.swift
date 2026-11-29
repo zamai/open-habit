@@ -106,6 +106,54 @@ struct CompletionButton: View {
             .accessibilityIdentifier("complete-\(habit.id.uuidString)")
     }
 }
+/// Takes the Completion Button's place on a Rest Day, so the Habit can't be logged by accident.
+struct RestDayLabel: View {
+    let habit: Habit
+    var compact = false
+    var body: some View {
+        Group {
+            if compact {
+                Image(systemName: "moon.zzz.fill")
+                    .font(.system(size: 13, weight: .semibold))
+                    .frame(width: 32, height: 32)
+                    .background(Color.secondary.opacity(0.12), in: Circle())
+            } else {
+                Label("Off today", systemImage: "moon.zzz.fill")
+                    .font(.caption.weight(.semibold))
+                    .padding(.horizontal, 10).padding(.vertical, 6)
+                    .background(Color.secondary.opacity(0.12), in: Capsule())
+                    .fixedSize()
+            }
+        }
+        .foregroundStyle(.secondary)
+        .frame(minWidth: 44, minHeight: 44, alignment: .trailing)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(habit.name), rest day today")
+        .accessibilityIdentifier("rest-\(habit.id.uuidString)")
+    }
+}
+
+/// The rest-day stand-in for a Completion Glyph on widgets and the Watch.
+struct RestGlyph: View {
+    let size: CGFloat
+    var body: some View {
+        Image(systemName: "moon.zzz.fill")
+            .font(.system(size: size * 0.4, weight: .semibold))
+            .foregroundStyle(.secondary)
+            .frame(width: size, height: size)
+            .background(Color.secondary.opacity(0.16), in: RoundedRectangle(cornerRadius: size * 0.28))
+    }
+}
+
+/// A Rest Day with nothing logged: a small dot instead of an empty tile, so it doesn't read as a miss.
+enum RestTile {
+    static func draw(in rect: CGRect, color: Color, context: GraphicsContext) {
+        let side = max(2, rect.width * 0.3)
+        context.fill(Path(ellipseIn: CGRect(x: rect.midX - side / 2, y: rect.midY - side / 2, width: side, height: side)),
+                     with: .color(color.opacity(0.22)))
+    }
+}
+
 extension Habit {
     func completionHint(count: Int) -> String {
         if let counter { return "Add \(counter.step)\(counter.unit.isEmpty ? "" : " \(counter.unit)")" }
@@ -178,11 +226,14 @@ struct DayTile: View {
     var showsAmount = false
     /// Overrides target-based progress, for Counter Habits scaled against their history.
     var intensity: Double? = nil
+    /// An unlogged Rest Day draws as a dot rather than an empty tile.
+    var rest = false
     var body: some View {
         let intensity = intensity ?? day.progress(target: target)
         GeometryReader { geometry in
             RoundedRectangle(cornerRadius: geometry.size.width * 0.22)
-                .fill(day.count == 0 ? (emptyColor ?? color.opacity(0.10)) : color.opacity(0.25 + 0.75 * intensity))
+                .fill(day.count == 0 ? (rest ? Color.clear : emptyColor ?? color.opacity(0.10)) : color.opacity(0.25 + 0.75 * intensity))
+                .overlay { if rest && day.count == 0 { Circle().fill(color.opacity(0.22)).frame(width: geometry.size.width * 0.3) } }
                 .overlay {
                     if showsAmount {
                         Canvas { context, size in
@@ -265,7 +316,8 @@ struct LabeledHistoryGrid: View {
                         let shape = Path(roundedRect: rect, cornerRadius: layout.tileSide * 0.22)
                         let intensity = habit.intensity(day.count, reference: reference)
                         let opacity = day.count == 0 ? 0.10 : 0.25 + 0.75 * intensity
-                        context.fill(shape, with: .color(habit.tint.opacity(opacity)))
+                        if day.count == 0 && !habit.isScheduled(on: date) { RestTile.draw(in: shape.boundingRect, color: habit.tint, context: context) }
+                        else { context.fill(shape, with: .color(habit.tint.opacity(opacity))) }
                         if habit.counter != nil {
                             TileAmount.draw(day.count, in: rect, intensity: intensity, color: habit.tint, context: context)
                         }
@@ -376,7 +428,8 @@ struct HistoryGrid: View {
                         let day = isFuture ? HabitDay() : data.day(habit.id, key)
                         DayTile(day: day, target: habit.target, color: habit.tint, today: key == LocalDay.string(end), emptyColor: emptyColor,
                                 showsAmount: habit.counter != nil,
-                                intensity: habit.counter == nil ? nil : habit.intensity(day.count, reference: counterScales[habit.id]?.reference))
+                                intensity: habit.counter == nil ? nil : habit.intensity(day.count, reference: counterScales[habit.id]?.reference),
+                                rest: !habit.isScheduled(on: date))
                             .frame(maxWidth: maxTileSide, maxHeight: maxTileSide)
                             .contentShape(Rectangle())
                             .onTapGesture { if !isFuture { onSelect?(key) } }

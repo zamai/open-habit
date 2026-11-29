@@ -66,8 +66,16 @@ _Avoid_: Quantity goal, numeric target
 The comparison between a Habit Day's Completion count and the Habit’s current Daily Target: empty, in progress, or complete. It is derived from those values rather than recorded independently; there is no separate overachievement or failure state.
 _Avoid_: Stored status, failed day
 
+**Schedule**:
+The weekdays a Habit is meant to be practised on: every day by default, or specific days such as weekdays. It is part of a Shared Habit's common definition. Changing it re-reads all past Habit Days, like the Daily Target.
+_Avoid_: Frequency, recurrence rule
+
+**Rest Day**:
+A day outside a Habit's Schedule. The Habit appears under Rest today on the Overview with no Completion Button, and is not logged from widgets or the Watch. A Rest Day never breaks or extends a Current Streak; a Completion recorded on one in Habit Detail is a bonus day that still counts toward the Month Total.
+_Avoid_: Skip day, off day, missed day
+
 **Streak Goal**:
-An optional rule for deriving a Current Streak. A Daily Streak Goal requires one completed Habit Day per day; a Weekly Streak Goal requires one through seven completed Habit Days in each calendar week, using one common first day of week for all Members of a Shared Habit. For a Counter Habit the goal is an amount instead: a Daily Streak Goal requires each day to reach it, and a Weekly Streak Goal requires the week's total to reach it. It starts at one step and the person can set any amount.
+An optional rule for deriving a Current Streak. A Daily Streak Goal requires one completed Habit Day per scheduled day; a Weekly Streak Goal requires a chosen number of completed scheduled Habit Days, from one up to the days in the Schedule, in each calendar week, using one common first day of week for all Members of a Shared Habit. For a Counter Habit the goal is an amount instead: a Daily Streak Goal requires each day to reach it, and a Weekly Streak Goal requires the week's total to reach it. It starts at one step and the person can set any amount.
 _Avoid_: Stored streak, Completion Target
 
 **Current Streak**:
