@@ -194,24 +194,46 @@ final class WidgetLayoutTests: XCTestCase {
             ("Three Habits widget", CGSize(width: 350, height: 164), 3),
             ("Six Habits widget", CGSize(width: 350, height: 354), 6)
         ]
-        for item in cases {
-            let view = HabitWidgetContent(entry: .example, compactRows: item.rows)
-                .frame(width: item.size.width, height: item.size.height)
-                .environment(\.colorScheme, .light)
-                .background(Color.black)
+        // The Home Screen's appearance is the opposite of the app's, so each render proves the setting wins.
+        for appearance in [Appearance.light, .dark] {
+            let entry = HabitEntry.example.with(appearance)
+            let dark = appearance == .dark
+            for item in cases {
+                let view = HabitWidgetContent(entry: entry, compactRows: item.rows)
+                    .frame(width: item.size.width, height: item.size.height)
+                    .environment(\.colorScheme, dark ? .light : .dark)
+                    .background(dark ? Color.black : Color.white)
+                let renderer = ImageRenderer(content: view)
+                renderer.scale = 3
+                let image = try XCTUnwrap(renderer.uiImage)
+                XCTAssertEqual(image.size, item.size)
+                try assertVisibleContent(image, minimumHabitRows: item.rows ?? 1, background: dark ? 0 : 255)
+                // Text and the today outline follow the appearance: dark ink on light, light ink on dark.
+                XCTAssertGreaterThan(try inkPixels(image, onLight: !dark), 1000, "\(item.name), \(appearance)")
+                let name = "\(item.name) \(appearance)"
+                let attachment = XCTAttachment(image: image)
+                attachment.name = name
+                attachment.lifetime = .keepAlways
+                add(attachment)
+                let size = item.rows == nil ? "small" : item.rows == 3 ? "medium" : "large"
+                let url = FileManager.default.temporaryDirectory.appendingPathComponent("\(size)-widget-\(appearance).png")
+                try image.pngData()!.write(to: url)
+                print("WIDGET_RENDER: \(url.path)")
+            }
+        }
+    }
+
+    @MainActor func testSystemAppearanceWidgetFollowsTheHomeScreen() throws {
+        let entry = HabitEntry.example.with(.system)
+        for scheme in [ColorScheme.light, .dark] {
+            let view = HabitWidgetContent(entry: entry, compactRows: 3)
+                .frame(width: 350, height: 164)
+                .environment(\.colorScheme, scheme)
+                .background(scheme == .dark ? Color.black : Color.white)
             let renderer = ImageRenderer(content: view)
-            renderer.scale = 3
+            renderer.scale = 2
             let image = try XCTUnwrap(renderer.uiImage)
-            XCTAssertEqual(image.size, item.size)
-            try assertVisibleContent(image, minimumHabitRows: item.rows ?? 1)
-            let attachment = XCTAttachment(image: image)
-            attachment.name = item.name
-            attachment.lifetime = .keepAlways
-            add(attachment)
-            let filename = item.rows == nil ? "small-widget.png" : item.rows == 3 ? "medium-widget.png" : "large-widget.png"
-            let url = FileManager.default.temporaryDirectory.appendingPathComponent(filename)
-            try image.pngData()!.write(to: url)
-            print("WIDGET_RENDER: \(url.path)")
+            XCTAssertGreaterThan(try inkPixels(image, onLight: scheme == .light), 500, "\(scheme)")
         }
     }
 
@@ -240,23 +262,27 @@ final class WidgetLayoutTests: XCTestCase {
             ("counter-medium-widget", CGSize(width: 350, height: 164), 3),
             ("counter-large-widget", CGSize(width: 350, height: 354), 6)
         ]
-        for item in cases {
-            let entry = HabitEntry(date: Date(), data: data, ids: ids)
-            let view = HabitWidgetContent(entry: entry, compactRows: item.rows)
-                .frame(width: item.size.width, height: item.size.height)
-                .background(Color.black)
-            let renderer = ImageRenderer(content: view)
-            renderer.scale = 3
-            let image = try XCTUnwrap(renderer.uiImage)
-            XCTAssertEqual(image.size, item.size, "\(item.name) must not grow to fit its content")
-            try assertVisibleContent(image, minimumHabitRows: min(item.rows ?? 1, habits.count))
-            let attachment = XCTAttachment(image: image)
-            attachment.name = item.name
-            attachment.lifetime = .keepAlways
-            add(attachment)
-            let url = FileManager.default.temporaryDirectory.appendingPathComponent("\(item.name).png")
-            try image.pngData()!.write(to: url)
-            print("WIDGET_RENDER: \(url.path)")
+        for appearance in [Appearance.light, .dark] {
+            let dark = appearance == .dark
+            for item in cases {
+                let entry = HabitEntry(date: Date(), data: data, ids: ids).with(appearance)
+                let view = HabitWidgetContent(entry: entry, compactRows: item.rows)
+                    .frame(width: item.size.width, height: item.size.height)
+                    .background(dark ? Color.black : Color.white)
+                let renderer = ImageRenderer(content: view)
+                renderer.scale = 3
+                let image = try XCTUnwrap(renderer.uiImage)
+                XCTAssertEqual(image.size, item.size, "\(item.name) must not grow to fit its content")
+                try assertVisibleContent(image, minimumHabitRows: min(item.rows ?? 1, habits.count), background: dark ? 0 : 255)
+                let name = "\(item.name)-\(appearance)"
+                let attachment = XCTAttachment(image: image)
+                attachment.name = name
+                attachment.lifetime = .keepAlways
+                add(attachment)
+                let url = FileManager.default.temporaryDirectory.appendingPathComponent("\(name).png")
+                try image.pngData()!.write(to: url)
+                print("WIDGET_RENDER: \(url.path)")
+            }
         }
     }
 
@@ -353,6 +379,17 @@ final class WidgetLayoutTests: XCTestCase {
         }
     }
 
+    /// Counts gray-to-black text pixels on a light widget, or gray-to-white ones on a dark widget.
+    /// Text drawn for the other appearance stays near the background and is not counted.
+    private func inkPixels(_ image: UIImage, onLight: Bool) throws -> Int {
+        let pixels = try rgbaPixels(image)
+        return stride(from: 0, to: pixels.count, by: 4).filter { offset in
+            let channels = pixels[offset..<(offset + 3)]
+            guard Int(channels.max()!) - Int(channels.min()!) < 12 else { return false }
+            return onLight ? channels.max()! < 170 : channels.min()! > 90
+        }.count
+    }
+
     private func rgbaPixels(_ image: UIImage) throws -> [UInt8] {
         let cgImage = try XCTUnwrap(image.cgImage)
         let width = cgImage.width, height = cgImage.height
@@ -392,7 +429,7 @@ final class WidgetLayoutTests: XCTestCase {
     }
 
     // A successfully allocated image can still contain an entirely blank widget.
-    private func assertVisibleContent(_ image: UIImage, minimumHabitRows: Int) throws {
+    private func assertVisibleContent(_ image: UIImage, minimumHabitRows: Int, background: UInt8 = 0) throws {
         let cgImage = try XCTUnwrap(image.cgImage)
         let width = cgImage.width, height = cgImage.height
         var pixels = [UInt8](repeating: 0, count: width * height * 4)
@@ -409,8 +446,17 @@ final class WidgetLayoutTests: XCTestCase {
                 if Int(channels.max()!) - Int(channels.min()!) > 20 { colored += 1 }
             }
             let edge = y * width * 4
-            XCTAssertEqual(Array(pixels[edge..<(edge + 3)]), [0, 0, 0], "Content must stay inside the black widget margin")
+            XCTAssertEqual(Array(pixels[edge..<(edge + 3)]), [background, background, background],
+                           "Content must stay inside the widget margin")
         }
         XCTAssertGreaterThan(colored, 500 * minimumHabitRows, "Every configured habit row must contribute visible content")
+    }
+}
+
+private extension HabitEntry {
+    func with(_ appearance: Appearance) -> HabitEntry {
+        var data = data
+        data.settings.appearance = appearance
+        return HabitEntry(date: date, data: data, ids: ids)
     }
 }

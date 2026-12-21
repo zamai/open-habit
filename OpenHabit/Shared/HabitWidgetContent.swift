@@ -29,6 +29,16 @@ struct HabitEntry: TimelineEntry {
 struct HabitWidgetContent: View {
     let entry: HabitEntry
     let compactRows: Int?
+    @Environment(\.colorScheme) private var systemColorScheme
+
+    /// The app's Appearance setting; System follows the Home Screen's appearance.
+    private var colorScheme: ColorScheme {
+        switch entry.data.settings.appearance {
+        case .system: systemColorScheme
+        case .light: .light
+        case .dark: .dark
+        }
+    }
 
     var body: some View {
         // One pass per timeline entry, shared by every row and history grid in this widget.
@@ -62,9 +72,10 @@ struct HabitWidgetContent: View {
             .frame(width: geometry.size.width, height: geometry.size.height, alignment: .center)
         }
         .padding(compactRows == nil ? 14 : 12)
-        .foregroundStyle(.white)
-        .environment(\.colorScheme, .dark)
-        .containerBackground(for: .widget) { Color.black }
+        .foregroundStyle(.primary)
+        .environment(\.colorScheme, colorScheme)
+        // Chosen here rather than as a dynamic color: the background is outside the overridden environment.
+        .containerBackground(for: .widget) { colorScheme == .dark ? Color.black : Color.white }
         .environment(\.counterScales, scales)
     }
 
@@ -212,7 +223,7 @@ private struct RecentDayTile: View {
                     Text(Counter.compact(day.count))
                         .font(.system(size: size * 0.42, weight: .semibold, design: .rounded).monospacedDigit())
                         .lineLimit(1).minimumScaleFactor(0.5).padding(.horizontal, 1)
-                        .foregroundStyle(.white)
+                        .foregroundStyle(intensity >= 0.6 ? Color.white : Color.primary.opacity(0.85))
                 }
             } else {
                 classicTile
@@ -221,7 +232,7 @@ private struct RecentDayTile: View {
         .frame(width: size, height: size)
         .overlay {
             if today {
-                RoundedRectangle(cornerRadius: size * 0.22).strokeBorder(.white.opacity(0.85), lineWidth: 1.3)
+                RoundedRectangle(cornerRadius: size * 0.22).strokeBorder(Color.primary.opacity(0.85), lineWidth: 1.3)
             }
         }
     }
@@ -273,7 +284,7 @@ struct WidgetHistory: View {
                 }
                 if cell.today {
                     context.stroke(Path(roundedRect: rect.insetBy(dx: 0.6, dy: 0.6), cornerRadius: side * 0.22),
-                                   with: .color(.white.opacity(0.9)), lineWidth: 1.2)
+                                   with: .color(Color.primary.opacity(0.9)), lineWidth: 1.2)
                 }
             }
         }

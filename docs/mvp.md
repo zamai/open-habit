@@ -176,6 +176,8 @@ Widgets preserve the size, spacing, density, and content allocation of the suppl
 
 Widget completion persists locally before reporting success and refreshes without opening the app or requiring network access. iOS owns the widget's long-press behavior for widget configuration.
 
+Widgets follow the app's Appearance setting: Light and Dark keep widgets light or dark, and System follows the Home Screen's appearance.
+
 Large widgets, Lock Screen widgets, year-grid widgets, and multiple presentation styles are excluded.
 
 ## Shortcuts and App Intents
