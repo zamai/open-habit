@@ -2,13 +2,19 @@ import AppIntents
 import OpenHabitCore
 import WidgetKit
 
+/// Asks WidgetKit to redraw every widget. Tests replace it to observe when widgets are refreshed.
+var requestWidgetReload: () -> Void = { WidgetCenter.shared.reloadAllTimelines() }
+
 private func performIntentEdit(_ edit: (inout Journal) throws -> Void) throws {
-    // Persist before returning, then keep CloudKit and widget refreshes off the interaction path.
-    // The journal is the durable upload queue if the extension is suspended before sync finishes.
+    // Persist and refresh widgets before returning: Shortcuts get no automatic widget reload, and iOS
+    // usually suspends the process once the action finishes, before a deferred refresh could run.
+    // CloudKit stays off the interaction path; the journal is the durable upload queue if the process
+    // is suspended before sync finishes, and a successful sync refreshes widgets again for remote edits.
     try sharedStore().transaction(edit)
+    requestWidgetReload()
     Task(priority: .utility) {
         _ = try? await CloudSync.shared.synchronize()
-        WidgetCenter.shared.reloadAllTimelines()
+        requestWidgetReload()
     }
 }
 

@@ -61,6 +61,34 @@ final class IntentIntegrationTests: XCTestCase {
         XCTAssertFalse(CloudSync.isHabitEditRecordName("SharedProgress-E147B1E0-4BC1-4BB7-90E7-5C38FF816ED4"))
     }
 
+    func testShortcutEditsRefreshWidgetsBeforeReturning() async throws {
+        let habit = Habit(name: "Widget refresh fixture", emoji: "🔄", target: 3)
+        try performLocalEdit { try $0.save(habit) }
+        let reloads = ReloadCounter()
+        let original = requestWidgetReload
+        requestWidgetReload = { reloads.increment() }
+        defer {
+            requestWidgetReload = original
+            try? performLocalEdit { $0.append(.delete(habit.id)) }
+        }
+        let entity = HabitEntity(habit)
+        let add = AddCompletionsIntent(); add.habit = ActiveHabitEntity(habit); add.amount = 1
+        let remove = RemoveCompletionsIntent(); remove.habit = entity; remove.amount = 1
+        let note = SetDayNoteIntent(); note.habit = entity; note.text = "Refresh"
+        let actions: [(String, () async throws -> Void)] = [
+            ("Add Completions", { _ = try await add.perform() }),
+            ("Remove Completions", { _ = try await remove.perform() }),
+            ("Set Day Note", { _ = try await note.perform() }),
+            ("Widget toggle", { _ = try await ToggleHabitIntent(id: habit.id).perform() })
+        ]
+        for (name, perform) in actions {
+            let before = reloads.count
+            try await perform()
+            // A refresh deferred until after CloudKit sync never runs once iOS suspends the Shortcut.
+            XCTAssertGreaterThan(reloads.count, before, "\(name) must request a widget refresh before it returns")
+        }
+    }
+
     func testAllShortcutActionsAndWidgetToggleSharePersistentOperations() async throws {
         let habit = Habit(name: "Intent integration fixture", emoji: "💧", target: 3)
         try performLocalEdit { try $0.save(habit) }
@@ -98,4 +126,11 @@ final class IntentIntegrationTests: XCTestCase {
         XCTAssertFalse(suggestions.contains { $0.id == habit.id })
         XCTAssertEqual(resolved.first?.id, habit.id)
     }
+}
+
+private final class ReloadCounter: @unchecked Sendable {
+    private let lock = NSLock()
+    private var value = 0
+    var count: Int { lock.withLock { value } }
+    func increment() { lock.withLock { value += 1 } }
 }
