@@ -3,18 +3,24 @@ import OpenHabitCore
 import WidgetKit
 
 /// Asks WidgetKit to redraw every widget. Tests replace it to observe when widgets are refreshed.
-var requestWidgetReload: () -> Void = { WidgetCenter.shared.reloadAllTimelines() }
+var requestWidgetReload: () async -> Void = {
+    WidgetCenter.shared.reloadAllTimelines()
+    // The request leaves the process asynchronously. When the app was closed, a Shortcut launches it in
+    // the background only for the action and iOS suspends it as soon as the action returns, which can
+    // drop a request still in flight. Waiting for a WidgetKit round trip lets the request get out first.
+    await withCheckedContinuation { done in WidgetCenter.shared.getCurrentConfigurations { _ in done.resume() } }
+}
 
-private func performIntentEdit(_ edit: (inout Journal) throws -> Void) throws {
+private func performIntentEdit(_ edit: (inout Journal) throws -> Void) async throws {
     // Persist and refresh widgets before returning: Shortcuts get no automatic widget reload, and iOS
     // usually suspends the process once the action finishes, before a deferred refresh could run.
     // CloudKit stays off the interaction path; the journal is the durable upload queue if the process
     // is suspended before sync finishes, and a successful sync refreshes widgets again for remote edits.
     try sharedStore().transaction(edit)
-    requestWidgetReload()
+    await requestWidgetReload()
     Task(priority: .utility) {
         _ = try? await CloudSync.shared.synchronize()
-        requestWidgetReload()
+        await requestWidgetReload()
     }
 }
 
@@ -60,7 +66,7 @@ struct AddCompletionsIntent: AppIntent {
     @Parameter(title: "Date") var date: Date?
     static var parameterSummary: some ParameterSummary { Summary("Add \(\.$amount) Completions to \(\.$habit)") { \.$date } }
     func perform() async throws -> some IntentResult {
-        try performIntentEdit { try $0.add(habit.id, day: LocalDay.string(date ?? Date()), amount: amount) }
+        try await performIntentEdit { try $0.add(habit.id, day: LocalDay.string(date ?? Date()), amount: amount) }
         return .result()
     }
 }
@@ -72,7 +78,7 @@ struct RemoveCompletionsIntent: AppIntent {
     @Parameter(title: "Date") var date: Date?
     static var parameterSummary: some ParameterSummary { Summary("Remove \(\.$amount) Completions from \(\.$habit)") { \.$date } }
     func perform() async throws -> some IntentResult {
-        try performIntentEdit { try $0.remove(habit.id, day: LocalDay.string(date ?? Date()), amount: amount) }
+        try await performIntentEdit { try $0.remove(habit.id, day: LocalDay.string(date ?? Date()), amount: amount) }
         return .result()
     }
 }
@@ -114,7 +120,7 @@ struct SetDayNoteIntent: AppIntent {
     @Parameter(title: "Text") var text: String
     static var parameterSummary: some ParameterSummary { Summary("Set \(\.$habit) Day Note to \(\.$text)") { \.$date } }
     func perform() async throws -> some IntentResult {
-        try performIntentEdit { try $0.setNote(habit.id, day: LocalDay.string(date ?? Date()), note: text) }
+        try await performIntentEdit { try $0.setNote(habit.id, day: LocalDay.string(date ?? Date()), note: text) }
         return .result()
     }
 }
@@ -126,7 +132,7 @@ struct ToggleHabitIntent: AppIntent {
     init(id: UUID) { habitID = id.uuidString }
     func perform() async throws -> some IntentResult {
         guard let id = UUID(uuidString: habitID) else { throw HabitError.missingHabit }
-        try performIntentEdit { try $0.toggle(id) }
+        try await performIntentEdit { try $0.toggle(id) }
         return .result()
     }
 }
