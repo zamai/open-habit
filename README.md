@@ -8,7 +8,16 @@ Open Habit is a free, open-source habit tracker for iPhone and iPad. Make a quic
 
 ## Check in without opening the app
 
-Interactive widgets put your habits and recent progress on the Home Screen. Choose a widget for one, three, or six habits, then tap to record a completion.
+Interactive widgets put your habits and recent progress on the Home Screen. Tap to record a completion.
+
+The **Today** widget shows the habits you choose as emoji tiles, with a ring for the day's total: up to 8 on the small widget and 15 on the medium one. Tiles stretch to fill the space, so fewer habits get bigger buttons.
+
+<p>
+  <img src="docs/images/widget-today-small.png" alt="Small Today widget with eight habits, seven of them complete" width="240">
+  <img src="docs/images/widget-today-medium.png" alt="Medium Today widget with seven habits, six of them complete" width="510">
+</p>
+
+Prefer to see your history? Choose a widget for one, three, or six habits.
 
 <p>
   <img src="site/assets/widget-three-habits.png" alt="Open Habit interactive widget with Exercise, Drink water, and Read five pages" width="600">
@@ -56,7 +65,7 @@ For future releases, follow the [release process](docs/releases.md) and [signed-
 - `OpenHabitCore`: domain values, fixed local date keys, deterministic edit reconciliation, full JSON validation, and locked atomic persistence.
 - `OpenHabit/App`: overview, habit editor, rolling year and month calendar, Day Notes, archived habits, settings, export and confirmed replacement restore.
 - `OpenHabit/Shared`: shared storage, private CloudKit synchronization, App Intents, and reusable history/completion visuals.
-- `OpenHabit/Widgets`: configured small single-Habit and medium three-Habit interactive widgets. Hold a widget and choose Edit Widget to assign active Habits. Missing or archived assignments stay visible as configuration placeholders.
+- `OpenHabit/Widgets`: a small or medium Today widget with chosen Habits and the day's total, plus small single-Habit, medium three-Habit, and large six-Habit history widgets. Hold a widget and choose Edit Widget to assign active Habits. Missing or archived assignments stay visible as configuration placeholders.
 - `OpenHabit/Watch`: watchOS 10+ companion app with a history grid, Crown/vertical swipe paging, and a compact Habit list. Record today's Completions. Personal Habits synchronize with the paired iPhone; editing and Shared Habits remain on the phone.
 - `OpenHabit/Connectivity`: Watch Connectivity exchanges the existing edit journal between local stores, preserving offline edits, deletion markers, and replacement generations.
 - `OpenHabitTests`: integration tests exercising all four intents and the widget button intent against real shared storage.

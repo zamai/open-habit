@@ -156,6 +156,14 @@ Best-streak statistics, charts, sharing, and year-in-review are excluded.
 
 Widgets preserve the size, spacing, density, and content allocation of the supplied HabitKit references while using Open Habit's visual identity.
 
+### Today widget (small and medium)
+
+- Shows the active Habits chosen in Edit Widget, in that order: up to 8 on small, 15 on medium. Until someone chooses, it shows the Overview's first Habits.
+- Each Habit is an emoji tile that logs a Completion. Tiles stretch to fill the widget, so fewer Habits get bigger tiles.
+- The Today Ring shows completed Habits out of the day's total, one segment per Habit in its own color. A single Habit on small has no ring.
+- A Habit on a Rest Day keeps its place, muted, and doesn't count toward the total.
+- Archived or deleted Habits leave the widget, and the remaining tiles fill the space.
+
 ### Small single-Habit widget
 
 - Configured for one selected active Habit.
@@ -293,7 +301,7 @@ The source-code link is added when the repository becomes public.
 5. Main-screen, detail, and widget tiles consistently show empty, partial, complete, today, and note-present states.
 6. A person can correct counts and attach or edit a Day Note for today or any past date, but not a future date.
 7. Changing a Daily Target immediately re-evaluates the presentation of all historical Habit Days without storing separate success states.
-8. The small widget operates one Habit and the medium widget operates exactly three, with completion occurring without launching the app.
+8. The single-Habit widget operates one Habit, the three-Habit widget exactly three, and the Today widget the chosen Habits, with completion occurring without launching the app.
 9. All four App Intents work through Shortcuts and enforce the same date and count rules as the app.
 10. Tracking works with networking and iCloud unavailable; when iCloud returns, two devices converge according to the documented conflict rules.
 11. Reinstalling on the same iCloud account recovers the synchronized dataset without recreating Starter Habits.

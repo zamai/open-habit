@@ -186,6 +186,8 @@ These illustrations use sample Members rendered from the real SwiftUI components
 
 ## Home Screen Widgets
 
+<img src="images/widget-today-small.png" alt="Small Today Widget with eight Habit tiles and the Today Ring" width="180">
+<img src="images/widget-today-medium.png" alt="Medium Today Widget with seven Habit tiles and the Today Ring" width="340">
 <img src="images/ui-glossary/widget-one.png" alt="Rendered One Habit Home Screen Widget with a Completion Button and Compact Completion Grid" width="180">
 <img src="images/ui-glossary/widget-three.png" alt="Rendered Three Habits Home Screen Widget with recent day rows" width="340">
 <img src="images/ui-glossary/widget-six.png" alt="Rendered Six Habits Home Screen Widget with recent day rows" width="340">
@@ -201,7 +203,7 @@ These illustrations use sample Members rendered from the real SwiftUI components
 | Recent Days Strip | The ten dates in a Widget Habit Row. Tap today to cycle Completions; past tiles open Habit Detail rather than log a Completion. |
 | Widget Configuration | The system Edit Widget interface for choosing the active Habits to display. |
 
-These widget illustrations are renders of the current widget components, not photographs of a configured Home Screen.
+The Today Widget images are cropped from a Simulator Home Screen. The other widget illustrations are renders of the current widget components, not photographs of a configured Home Screen.
 
 ## Example requests using the names
 
