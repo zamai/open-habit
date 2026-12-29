@@ -24,6 +24,27 @@ struct HabitEntry: TimelineEntry {
         }
         return HabitEntry(date: Date(), data: data, ids: data.active.map { $0.id })
     }
+
+    /// Sample Habits for the Today Widget's gallery preview.
+    static func todayExample(count: Int) -> HabitEntry {
+        var data = example.data
+        let more: [(String, String, HabitColor)] = [
+            ("Vitamins", "💊", .teal), ("Sleep by 11", "😴", .indigo), ("Floss", "🦷", .mint), ("Eat greens", "🥗", .green),
+            ("Journal", "✍️", .purple), ("Walk", "🚶", .brown), ("Guitar", "🎸", .orange), ("Water plants", "🌱", .green), ("Stretch", "🤸", .red)
+        ]
+        data.habits += more.map { Habit(name: $0.0, emoji: $0.1, color: $0.2) }
+        for (index, habit) in data.active.enumerated() {
+            let count = index % 2 == 0 ? habit.target : habit.target / 2
+            data.days[Dataset.key(habit.id, LocalDay.string())] = HabitDay(count: count)
+        }
+        return HabitEntry(date: Date(), data: data, ids: data.active.prefix(count).map { $0.id })
+    }
+}
+
+extension Appearance {
+    func colorScheme(system: ColorScheme) -> ColorScheme {
+        switch self { case .system: system; case .light: .light; case .dark: .dark }
+    }
 }
 
 struct HabitWidgetContent: View {
@@ -32,13 +53,7 @@ struct HabitWidgetContent: View {
     @Environment(\.colorScheme) private var systemColorScheme
 
     /// The app's Appearance setting; System follows the Home Screen's appearance.
-    private var colorScheme: ColorScheme {
-        switch entry.data.settings.appearance {
-        case .system: systemColorScheme
-        case .light: .light
-        case .dark: .dark
-        }
-    }
+    private var colorScheme: ColorScheme { entry.data.settings.appearance.colorScheme(system: systemColorScheme) }
 
     var body: some View {
         // One pass per timeline entry, shared by every row and history grid in this widget.
@@ -189,7 +204,7 @@ struct HabitWidgetContent: View {
 }
 
 // Widgets animate archived timeline changes rather than local keyframe state.
-private struct WidgetCompletionTransition: ViewModifier {
+struct WidgetCompletionTransition: ViewModifier {
     let count: Int
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 

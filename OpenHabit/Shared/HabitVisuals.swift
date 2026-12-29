@@ -62,28 +62,38 @@ struct CompletionGlyph: View {
                     .font(.system(size: size * 0.4, weight: .bold))
                     .foregroundStyle(count >= target ? .white : color.opacity(0.35))
             } else {
-                Canvas { context, canvas in
-                    let inset: CGFloat = 3
-                    let outline = Path(roundedRect: CGRect(x: inset, y: inset,
-                                                           width: canvas.width - inset * 2,
-                                                           height: canvas.height - inset * 2),
-                                       cornerRadius: size * 0.29)
-                    let segments = target
-                    // Leave visible space after the rounded line caps extend into each gap.
-                    let gap = min(0.055, 0.4 / CGFloat(segments))
-                    for segment in 0..<segments {
-                        let start = CGFloat(segment) / CGFloat(segments) + gap / 2
-                        let end = CGFloat(segment + 1) / CGFloat(segments) - gap / 2
-                        let path = outline.trimmedPath(from: start, to: end)
-                        context.stroke(path, with: .color(segment < count ? color : color.opacity(0.25)),
-                                       style: StrokeStyle(lineWidth: 3, lineCap: .round))
-                    }
-                }
+                SegmentedOutline(count: count, target: target, color: color, cornerRadius: size * 0.29, inset: 3)
                 Image(systemName: "plus").font(.system(size: size * 0.38, weight: .semibold)).foregroundStyle(color)
             }
         }
         .frame(width: size, height: size)
         .accessibilityHidden(true)
+    }
+}
+
+/// A squircle outline with one segment per Completion toward the Daily Target.
+struct SegmentedOutline: View {
+    let count: Int
+    let target: Int
+    let color: Color
+    let cornerRadius: CGFloat
+    let inset: CGFloat
+    var body: some View {
+        Canvas { context, canvas in
+            let outline = Path(roundedRect: CGRect(x: inset, y: inset,
+                                                   width: canvas.width - inset * 2,
+                                                   height: canvas.height - inset * 2),
+                               cornerRadius: cornerRadius)
+            // Leave visible space after the rounded line caps extend into each gap.
+            let gap = min(0.055, 0.4 / CGFloat(target))
+            for segment in 0..<target {
+                let start = CGFloat(segment) / CGFloat(target) + gap / 2
+                let end = CGFloat(segment + 1) / CGFloat(target) - gap / 2
+                context.stroke(outline.trimmedPath(from: start, to: end),
+                               with: .color(segment < count ? color : color.opacity(0.25)),
+                               style: StrokeStyle(lineWidth: 3, lineCap: .round))
+            }
+        }
     }
 }
 

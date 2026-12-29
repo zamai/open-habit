@@ -195,6 +195,8 @@ These illustrations use sample Members rendered from the real SwiftUI components
 | Home Screen Widget | An iOS widget outside the app. Touch and hold it for the system menu, including Edit Widget. This is not the Habit Card Quick Actions menu. |
 | One Habit Widget | Small widget with one Habit, a Completion Button, and a Compact Completion Grid. The history opens Habit Detail; the Completion Button logs today. |
 | Three Habits Widget / Six Habits Widget | Medium/large widget with three/six Habit rows and ten recent dates. |
+| Today Widget | Small or medium widget with up to 8 or 15 chosen Habits as emoji tiles, and the Today Ring. Tiles stretch to fill the widget: fewer Habits get bigger tiles. Tap a tile to log a Completion. Until someone chooses, it shows the Overview's first Habits. |
+| Today Ring | The day's total in the Today Widget, such as 4/8. Each completed Habit fills one segment in its own color. Rest Days don't count. One Habit on the small widget has no ring. |
 | Widget Habit Row | One Habit's emoji and recent Day Tiles in a multi-Habit widget. |
 | Recent Days Strip | The ten dates in a Widget Habit Row. Tap today to cycle Completions; past tiles open Habit Detail rather than log a Completion. |
 | Widget Configuration | The system Edit Widget interface for choosing the active Habits to display. |
@@ -222,6 +224,7 @@ These widget illustrations are renders of the current widget components, not pho
 | Members Section, Member Progress, Sharing Controls, Share Setup, Join Flow | `OpenHabit/App/SharedHabitViews.swift` |
 | App Settings, Archived Habits, Recovery Backups, Import Confirmation | `OpenHabit/App/SettingsView.swift` |
 | Home Screen Widgets and Recent Days Strip | `OpenHabit/Shared/HabitWidgetContent.swift`, `OpenHabit/Widgets/OpenHabitWidgets.swift` |
+| Today Widget, Today Ring | `OpenHabit/Shared/TodayWidgetContent.swift` (`TodayWidgetContent`, `TodayLayout`, `TodayRing`) |
 
 Screenshots captured on 28 September 2026 using the iPhone 17 Pro simulator and sample data. They document layout and vocabulary, not proof of a TestFlight deployment or live iCloud operation. The source names `HistoryGrid`, `HabitEditor`, and `DayEditor` are implementation names; use the UI names above when discussing the product.
 

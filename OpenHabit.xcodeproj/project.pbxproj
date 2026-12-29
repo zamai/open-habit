@@ -30,6 +30,7 @@
 		3A9F0DAF6A2EB19B71C0618B /* OpenHabitApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 930C2515644CD54F9ACD9E40 /* OpenHabitApp.swift */; };
 		3E070FBB0EBC0DD82715AFAD /* WidgetUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 629B9C172642BD503791ECE0 /* WidgetUITests.swift */; };
 		4CBC419B1F076F012192B70B /* SharedHabitJoinUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5747915384329576A5C93E2 /* SharedHabitJoinUITests.swift */; };
+		4D00BB5FF29B8C4173E4A9FB /* TodayWidgetContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35606B6172C2BD623E3C9ACC /* TodayWidgetContent.swift */; };
 		67668BD896DEB07994BDC41D /* HabitWidgetContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0DC598873FCAEF5C6242E2C9 /* HabitWidgetContent.swift */; };
 		6E2A48900630C267F5597326 /* HabitWidgetContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0DC598873FCAEF5C6242E2C9 /* HabitWidgetContent.swift */; };
 		7526FDD0C8A8F55B5477C3BA /* WatchSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5A69FF11BF0EC7700786572 /* WatchSync.swift */; };
@@ -58,6 +59,7 @@
 		E4CA5266E3E00387FFF044A2 /* OverviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8259AB12F1BC7BEEF985B827 /* OverviewView.swift */; };
 		EDC8C5667542AD1D62AD3F46 /* ImportUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 628DF07485DBFC431E79B585 /* ImportUITests.swift */; };
 		F035CB87B7BB03CE17FC3114 /* SharingStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74C5337735D43C68CC0AB2BA /* SharingStore.swift */; };
+		F7162B448BCA284C2B240B64 /* TodayWidgetContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35606B6172C2BD623E3C9ACC /* TodayWidgetContent.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -131,6 +133,7 @@
 		0F6881D13A3A75264CAC9AF7 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		1C291A010555B4B075CEA835 /* ScheduleUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleUITests.swift; sourceTree = "<group>"; };
 		23415D4CDEA5722AE5FB0FBC /* OpenHabitWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenHabitWidgets.swift; sourceTree = "<group>"; };
+		35606B6172C2BD623E3C9ACC /* TodayWidgetContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayWidgetContent.swift; sourceTree = "<group>"; };
 		366C96F85D6309FA8CDA9DA1 /* OpenHabitCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = OpenHabitCore; path = OpenHabitCore; sourceTree = SOURCE_ROOT; };
 		369B2205DF7BED0C3A469B66 /* OpenHabitUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = OpenHabitUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		38BA391909BE888F0144AD0D /* OpenHabitWidgets.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = OpenHabitWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -347,6 +350,7 @@
 				8ADB9C3783F74670F327D0E7 /* SharedCloudSync.swift */,
 				5D164BBCCAE5874C2C25B801 /* SharedStore.swift */,
 				74C5337735D43C68CC0AB2BA /* SharingStore.swift */,
+				35606B6172C2BD623E3C9ACC /* TodayWidgetContent.swift */,
 			);
 			name = Shared;
 			path = OpenHabit/Shared;
@@ -492,7 +496,7 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = YES;
-				LastUpgradeCheck = 1430;
+				LastUpgradeCheck = 1600;
 				TargetAttributes = {
 					03EB540A8DDCDC391B7E7E4F = {
 						DevelopmentTeam = 539QCPHM7F;
@@ -602,6 +606,7 @@
 				C5237B463C2C8C3E1C9E9065 /* SharedCloudSync.swift in Sources */,
 				05BAC5CECEC2960F59DC1EF0 /* SharedStore.swift in Sources */,
 				285EF613E40CC689C46DDA9D /* SharingStore.swift in Sources */,
+				F7162B448BCA284C2B240B64 /* TodayWidgetContent.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -655,6 +660,7 @@
 				255624308EB40131C9A12700 /* SharedStore.swift in Sources */,
 				05626DEF36723D5B37E53997 /* SharedTogetherViews.swift in Sources */,
 				F035CB87B7BB03CE17FC3114 /* SharingStore.swift in Sources */,
+				4D00BB5FF29B8C4173E4A9FB /* TodayWidgetContent.swift in Sources */,
 				7526FDD0C8A8F55B5477C3BA /* WatchSync.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

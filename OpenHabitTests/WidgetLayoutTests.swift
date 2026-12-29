@@ -223,6 +223,62 @@ final class WidgetLayoutTests: XCTestCase {
         }
     }
 
+    func testTodayLayoutFillsTheWidgetWithoutOverlap() {
+        for (wide, size) in [(false, CGSize(width: 124, height: 124)), (false, CGSize(width: 146, height: 146)),
+                             (true, CGSize(width: 268, height: 124)), (true, CGSize(width: 340, height: 146))] {
+            for count in 1...TodayLayout.capacity(wide: wide) {
+                let layout = TodayLayout(count: count, size: size, wide: wide)
+                XCTAssertEqual(layout.tiles.count, count)
+                let frames = layout.tiles + (layout.ring.map { [$0] } ?? [])
+                let bounds = CGRect(origin: .zero, size: size).insetBy(dx: -0.01, dy: -0.01)
+                // Tiles always reach the trailing and bottom margins, whatever the count.
+                XCTAssertEqual(layout.tiles.map(\.maxX).max()!, size.width, accuracy: 0.01)
+                XCTAssertEqual(layout.tiles.map(\.maxY).max()!, size.height, accuracy: 0.01)
+                for (index, frame) in frames.enumerated() {
+                    XCTAssertTrue(bounds.contains(frame), "\(count) wide \(wide)")
+                    XCTAssertGreaterThan(min(frame.width, frame.height), 33)
+                    for other in frames.dropFirst(index + 1) {
+                        XCTAssertTrue(frame.intersection(other).width < 0.01 || frame.intersection(other).height < 0.01, "\(count) wide \(wide)")
+                    }
+                }
+            }
+        }
+    }
+
+    @MainActor func testTodayWidgetsRender() throws {
+        for (wide, counts) in [(false, Array(1...8)), (true, Array(1...15))] {
+            for count in counts {
+                for appearance in [Appearance.light, .dark] {
+                    var data = HabitEntry.todayExample(count: count).data
+                    data.settings.appearance = appearance
+                    if count == 8 || count == 15 {
+                        // A Rest Day today and the longest counter amount.
+                        let weekday = Calendar(identifier: .gregorian).component(.weekday, from: Date())
+                        data.habits[3].weekdays = (1...7).filter { $0 != weekday }
+                        data.days[Dataset.key(data.habits[3].id, LocalDay.string())] = nil
+                        data.habits[4].counter = Counter(step: 10, unit: ""); data.habits[4].target = 1
+                        data.days[Dataset.key(data.habits[4].id, LocalDay.string())] = HabitDay(count: Counter.maximumAmount)
+                    }
+                    let entry = HabitEntry(date: Date(), data: data, ids: data.active.prefix(count).map { $0.id })
+                    let dark = appearance == .dark
+                    // iPhone 15 Pro widget sizes.
+                    let size = CGSize(width: wide ? 338 : 158, height: 158)
+                    let renderer = ImageRenderer(content: TodayWidgetContent(entry: entry)
+                        .frame(width: size.width, height: size.height)
+                        .environment(\.colorScheme, dark ? .light : .dark)
+                        .background(dark ? Color.black : Color.white))
+                    renderer.scale = 3
+                    let image = try XCTUnwrap(renderer.uiImage)
+                    XCTAssertEqual(image.size, size)
+                    try assertVisibleContent(image, minimumHabitRows: 1, background: dark ? 0 : 255)
+                    let url = FileManager.default.temporaryDirectory.appendingPathComponent("today-\(wide ? "medium" : "small")-\(count)-\(appearance).png")
+                    try image.pngData()!.write(to: url)
+                    print("WIDGET_RENDER: \(url.path)")
+                }
+            }
+        }
+    }
+
     @MainActor func testSystemAppearanceWidgetFollowsTheHomeScreen() throws {
         let entry = HabitEntry.example.with(.system)
         for scheme in [ColorScheme.light, .dark] {

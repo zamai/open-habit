@@ -63,6 +63,31 @@ struct SixProvider: AppIntentTimelineProvider {
                          configuration.fourth?.id, configuration.fifth?.id, configuration.sixth?.id])
     }
 }
+struct TodayConfiguration: WidgetConfigurationIntent {
+    static let title: LocalizedStringResource = "Choose Habits"
+    static let description = IntentDescription("Choose the active Habits to show, in order. Fewer Habits get bigger tiles.")
+    // The limits must be literals; they match TodayLayout.capacity.
+    @Parameter(title: "Habits", size: [.systemSmall: .init(min: 1, max: 8), .systemMedium: .init(min: 1, max: 15)])
+    var habits: [ActiveHabitEntity]?
+}
+struct TodayProvider: AppIntentTimelineProvider {
+    func placeholder(in context: Context) -> HabitEntry { .todayExample(count: capacity(context)) }
+    func snapshot(for configuration: TodayConfiguration, in context: Context) async -> HabitEntry {
+        context.isPreview ? .todayExample(count: capacity(context)) : entry(configuration, context)
+    }
+    func timeline(for configuration: TodayConfiguration, in context: Context) async -> Timeline<HabitEntry> {
+        Timeline(entries: [entry(configuration, context)], policy: .after(nextRefresh()))
+    }
+    private func capacity(_ context: Context) -> Int { TodayLayout.capacity(wide: context.family != .systemSmall) }
+    private func entry(_ configuration: TodayConfiguration, _ context: Context) -> HabitEntry {
+        let data = (try? sharedStore().read().dataset) ?? Dataset()
+        var seen = Set<UUID>()
+        let chosen = (configuration.habits ?? []).map(\.id).filter { seen.insert($0).inserted }
+        // Until someone chooses, the widget shows the Overview's first Habits.
+        let ids = chosen.isEmpty ? data.active.map(\.id) : chosen
+        return HabitEntry(date: Date(), data: data, ids: Array(ids.prefix(capacity(context))))
+    }
+}
 private func nextRefresh() -> Date {
     let midnight = Calendar.current.startOfDay(for: Date()).addingTimeInterval(24 * 3600)
     let actualNextDay = Calendar.current.date(byAdding: .day, value: 1, to: Calendar.current.startOfDay(for: Date())) ?? midnight
@@ -86,9 +111,17 @@ struct SixHabitWidget: Widget {
             .configurationDisplayName("Six Habits").description("Track six Habits across the last ten days.").supportedFamilies([.systemLarge]).contentMarginsDisabled()
     }
 }
+struct TodayWidget: Widget {
+    var body: some WidgetConfiguration {
+        AppIntentConfiguration(kind: "OpenHabitToday", intent: TodayConfiguration.self, provider: TodayProvider()) { TodayWidgetContent(entry: $0) }
+            .configurationDisplayName("Today").description("Today’s Habits and your progress. Tap one to complete it.").supportedFamilies([.systemSmall, .systemMedium]).contentMarginsDisabled()
+    }
+}
 @main struct OpenHabitWidgets: WidgetBundle {
-    var body: some Widget { SingleHabitWidget(); ThreeHabitWidget(); SixHabitWidget() }
+    var body: some Widget { SingleHabitWidget(); ThreeHabitWidget(); SixHabitWidget(); TodayWidget() }
 }
 #Preview(as: .systemSmall) { SingleHabitWidget() } timeline: { HabitEntry.example }
 #Preview(as: .systemMedium) { ThreeHabitWidget() } timeline: { HabitEntry.example }
 #Preview(as: .systemLarge) { SixHabitWidget() } timeline: { HabitEntry.example }
+#Preview(as: .systemSmall) { TodayWidget() } timeline: { HabitEntry.todayExample(count: 8) }
+#Preview(as: .systemMedium) { TodayWidget() } timeline: { HabitEntry.todayExample(count: 15) }
