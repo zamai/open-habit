@@ -32,11 +32,19 @@ xcrun simctl boot "$DEVICE"
 "${XCODEBUILD[@]}" build-for-testing > "$WORK/build.log" 2>&1 || { grep -E "error:" "$WORK/build.log" >&2; exit 1; }
 xcrun simctl bootstatus "$DEVICE" >/dev/null
 xcrun simctl ui "$DEVICE" appearance light
-xcrun simctl status_bar "$DEVICE" override --time 9:41 --batteryLevel 100 --batteryState charged --cellularBars 4
 # Without these, the keyboard introduces itself in the middle of a clip.
 for key in DidShowContinuousPathIntroduction DidShowGestureKeyboardIntroduction; do
   xcrun simctl spawn "$DEVICE" defaults write com.apple.keyboard.preferences "$key" -bool true
 done
+# On iOS 26 the Simulator opens a keyboard behind the Home Screen's Edit menu. Telling iOS that a
+# hardware keyboard is attached keeps it away, but SpringBoard only reads that when it starts.
+xcrun simctl spawn "$DEVICE" defaults write com.apple.keyboard.preferences HardwareKeyboardLastSeen -bool true
+for domain in com.apple.keyboard.preferences com.apple.Preferences; do
+  xcrun simctl spawn "$DEVICE" defaults write "$domain" AutomaticMinimizationEnabled -bool true
+done
+xcrun simctl shutdown "$DEVICE"
+xcrun simctl bootstatus "$DEVICE" -b >/dev/null
+xcrun simctl status_bar "$DEVICE" override --time 9:41 --batteryLevel 100 --batteryState charged --cellularBars 4
 perform testPrepare
 
 record() {
