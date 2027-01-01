@@ -13,6 +13,8 @@ final class AppModel {
     var sharedHabits: [UUID: SharedHabitState] = [:]
     var pendingJoin: SharedHabitJoinOffer?
     var preparingShare = false
+    /// What's New waits here until the Overview can show it.
+    var unseenReleases: [Release] = []
     var syncStatus = "Syncing"
     var error: String?
     var loading = true

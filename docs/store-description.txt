@@ -1,7 +1,13 @@
-Open Habit is a private, offline-first habit tracker for iPhone and iPad, built around small daily steps and ownership of your data.
+Open Habit is a private, offline-first habit tracker for iPhone, iPad, and Apple Watch, built around small daily steps and ownership of your data.
 
 Build routines your way
-Create habits with daily targets and optional streak goals. Add Completions from the app, interactive Home Screen widgets, or Shortcuts. Review your history in a rolling grid and monthly calendar, and add a private Day Note when context matters.
+Create habits with daily targets and optional streak goals, or make a Counter Habit that records amounts such as pages, glasses of water, pushups, or minutes. Track a habit every day or only on the days you choose; rest days never break your streak. Review your history in a rolling grid and monthly calendar, and add a private Day Note when context matters.
+
+Check in from your Home Screen
+The Today widget puts your habits in one place, with a ring for the day's total. Tap a tile to record a Completion, or choose a widget that shows your recent history. You can also log with Shortcuts.
+
+Track from your wrist
+Use the Apple Watch companion to view your habits and record Completions. Changes synchronize with your paired iPhone.
 
 Share with people you choose
 Turn a personal Habit into a Shared Habit for a small invited group. Everyone keeps their own Completions, and each person’s Day Notes and organization stay private.

@@ -16,6 +16,7 @@
 		12BCFB098619C14842A65F69 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44AC82FEFE33085BE2621C27 /* AppModel.swift */; };
 		19E250EACF64644EA639232E /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = B0662758E894912B6B7DD97D /* PrivacyInfo.xcprivacy */; };
 		1C6C9A337A8CC83BB63D0FDE /* HabitDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3FE4A18CAF7B6C581E12D08 /* HabitDetailView.swift */; };
+		1DE27869C711A46AE624F525 /* WhatsNewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DE082E72F8FB1D790EA9CE2 /* WhatsNewTests.swift */; };
 		24D8B20BE62AC69561E16777 /* OpenHabitWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = 0121BBA5B424091CF89D5B0C /* OpenHabitWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		255624308EB40131C9A12700 /* SharedStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D164BBCCAE5874C2C25B801 /* SharedStore.swift */; };
 		285EF613E40CC689C46DDA9D /* SharingStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74C5337735D43C68CC0AB2BA /* SharingStore.swift */; };
@@ -29,10 +30,13 @@
 		3A62A9E10CDC21D2CF406272 /* WatchHabitsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98CD72C1FE1CF13620FA36A7 /* WatchHabitsView.swift */; };
 		3A9F0DAF6A2EB19B71C0618B /* OpenHabitApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 930C2515644CD54F9ACD9E40 /* OpenHabitApp.swift */; };
 		3E070FBB0EBC0DD82715AFAD /* WidgetUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 629B9C172642BD503791ECE0 /* WidgetUITests.swift */; };
+		49C6743220DDC79F128D4A16 /* WhatsNew.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04F0DFAC836265540D0AE632 /* WhatsNew.swift */; };
 		4CBC419B1F076F012192B70B /* SharedHabitJoinUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5747915384329576A5C93E2 /* SharedHabitJoinUITests.swift */; };
 		4D00BB5FF29B8C4173E4A9FB /* TodayWidgetContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35606B6172C2BD623E3C9ACC /* TodayWidgetContent.swift */; };
 		67668BD896DEB07994BDC41D /* HabitWidgetContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0DC598873FCAEF5C6242E2C9 /* HabitWidgetContent.swift */; };
+		6B9AE16FE2AE02D9FF1D011B /* WhatsNewUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DBFA5FC63445906206A9856 /* WhatsNewUITests.swift */; };
 		6E2A48900630C267F5597326 /* HabitWidgetContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0DC598873FCAEF5C6242E2C9 /* HabitWidgetContent.swift */; };
+		743A13E3A7F849E18F9F14D7 /* whats-new-today-widget.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = 941213CA66A945B63A5DD509 /* whats-new-today-widget.mp4 */; };
 		7526FDD0C8A8F55B5477C3BA /* WatchSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5A69FF11BF0EC7700786572 /* WatchSync.swift */; };
 		7574FB776B7EFEA3EDB3B40C /* HabitVisuals.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7BD1F66A287930FB0C33213 /* HabitVisuals.swift */; };
 		77F44A2CB26063467B999B13 /* CloudSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1E203BB3C4FB682412D0ECE /* CloudSync.swift */; };
@@ -46,6 +50,7 @@
 		972E328372BB39806BC1298E /* OpenHabitCore in Frameworks */ = {isa = PBXBuildFile; productRef = 35AF3900DB4C06B7A1DC3731 /* OpenHabitCore */; };
 		9EC563A43A66F1AB07CF2087 /* OpenHabitCore in Frameworks */ = {isa = PBXBuildFile; productRef = 4E39577694E79816BB981CC1 /* OpenHabitCore */; };
 		A766AB177DCF3661F7DFFDD4 /* HabitVisuals.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7BD1F66A287930FB0C33213 /* HabitVisuals.swift */; };
+		AB74C55829C5325199A7E4BA /* whats-new-today-widget.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = 941213CA66A945B63A5DD509 /* whats-new-today-widget.mp4 */; };
 		AF1CF90A974B57A501DEC0FA /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D403E24DB410F714097FFC5E /* SettingsView.swift */; };
 		B5226EDE5DF0144DA94C8AD2 /* Previews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D6E12A19A1FC02234EC8F07 /* Previews.swift */; };
 		B85A1DDE3AD5C35585AFC051 /* OpenHabitWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 38BA391909BE888F0144AD0D /* OpenHabitWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
@@ -53,13 +58,16 @@
 		C0B1DB153D3240BCA5FBF7A1 /* OpenHabitCore in Frameworks */ = {isa = PBXBuildFile; productRef = CFA001260E814B07646529BA /* OpenHabitCore */; };
 		C3DFABBA53E99738AA6BACBB /* ScheduleUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C291A010555B4B075CEA835 /* ScheduleUITests.swift */; };
 		C5237B463C2C8C3E1C9E9065 /* SharedCloudSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8ADB9C3783F74670F327D0E7 /* SharedCloudSync.swift */; };
+		C6BB7B56BC6765BD01FD62C4 /* FeatureClipRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81D64A1D0284FE7F1DEBF67C /* FeatureClipRecorder.swift */; };
 		D0F21A1DD851B73574D7D79E /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = B0662758E894912B6B7DD97D /* PrivacyInfo.xcprivacy */; };
 		D3C0542C24C5ECA79EA4B7D5 /* WatchSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5A69FF11BF0EC7700786572 /* WatchSync.swift */; };
+		DB50CAFC411D62A080B9199C /* whats-new-dark-icon.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = B0826794134F816640D3652E /* whats-new-dark-icon.mp4 */; };
 		DFF12195867689999A401F5B /* WatchModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D060B877B3F507CC6E19357 /* WatchModelTests.swift */; };
 		E4CA5266E3E00387FFF044A2 /* OverviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8259AB12F1BC7BEEF985B827 /* OverviewView.swift */; };
 		EDC8C5667542AD1D62AD3F46 /* ImportUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 628DF07485DBFC431E79B585 /* ImportUITests.swift */; };
 		F035CB87B7BB03CE17FC3114 /* SharingStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74C5337735D43C68CC0AB2BA /* SharingStore.swift */; };
 		F7162B448BCA284C2B240B64 /* TodayWidgetContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35606B6172C2BD623E3C9ACC /* TodayWidgetContent.swift */; };
+		F7C6648B1A89E5F767CE3937 /* whats-new-dark-icon.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = B0826794134F816640D3652E /* whats-new-dark-icon.mp4 */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -127,6 +135,7 @@
 
 /* Begin PBXFileReference section */
 		0121BBA5B424091CF89D5B0C /* OpenHabitWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = OpenHabitWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		04F0DFAC836265540D0AE632 /* WhatsNew.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WhatsNew.swift; sourceTree = "<group>"; };
 		070E2510E6BA27EFDCB2F81E /* SharedTogetherViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedTogetherViews.swift; sourceTree = "<group>"; };
 		08CE54FF173592E32D6B5418 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		0DC598873FCAEF5C6242E2C9 /* HabitWidgetContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HabitWidgetContent.swift; sourceTree = "<group>"; };
@@ -143,6 +152,7 @@
 		53CDE37EF1640F083646DC9B /* WatchModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchModel.swift; sourceTree = "<group>"; };
 		585229E5D111A46C575777E8 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		5D164BBCCAE5874C2C25B801 /* SharedStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedStore.swift; sourceTree = "<group>"; };
+		5DE082E72F8FB1D790EA9CE2 /* WhatsNewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WhatsNewTests.swift; sourceTree = "<group>"; };
 		628DF07485DBFC431E79B585 /* ImportUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportUITests.swift; sourceTree = "<group>"; };
 		629B9C172642BD503791ECE0 /* WidgetUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetUITests.swift; sourceTree = "<group>"; };
 		62FDB96AC8361DBC8F1B8E73 /* HabitIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HabitIntents.swift; sourceTree = "<group>"; };
@@ -151,17 +161,21 @@
 		7430E705935DB2F9A634CC00 /* OpenHabitWidgets.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = OpenHabitWidgets.entitlements; sourceTree = "<group>"; };
 		74C5337735D43C68CC0AB2BA /* SharingStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharingStore.swift; sourceTree = "<group>"; };
 		7D6E12A19A1FC02234EC8F07 /* Previews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Previews.swift; sourceTree = "<group>"; };
+		81D64A1D0284FE7F1DEBF67C /* FeatureClipRecorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeatureClipRecorder.swift; sourceTree = "<group>"; };
 		8259AB12F1BC7BEEF985B827 /* OverviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OverviewView.swift; sourceTree = "<group>"; };
 		8ADB9C3783F74670F327D0E7 /* SharedCloudSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedCloudSync.swift; sourceTree = "<group>"; };
 		8D060B877B3F507CC6E19357 /* WatchModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchModelTests.swift; sourceTree = "<group>"; };
 		8FE5AC14C1BFE87E3A8EBBEE /* WidgetLayoutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetLayoutTests.swift; sourceTree = "<group>"; };
 		92D8B16028A1C167D86F734A /* HabitEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HabitEditor.swift; sourceTree = "<group>"; };
 		930C2515644CD54F9ACD9E40 /* OpenHabitApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenHabitApp.swift; sourceTree = "<group>"; };
+		941213CA66A945B63A5DD509 /* whats-new-today-widget.mp4 */ = {isa = PBXFileReference; path = "whats-new-today-widget.mp4"; sourceTree = "<group>"; };
 		98CD72C1FE1CF13620FA36A7 /* WatchHabitsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchHabitsView.swift; sourceTree = "<group>"; };
+		9DBFA5FC63445906206A9856 /* WhatsNewUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WhatsNewUITests.swift; sourceTree = "<group>"; };
 		A2CEF39454582E591F63A033 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		A5747915384329576A5C93E2 /* SharedHabitJoinUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedHabitJoinUITests.swift; sourceTree = "<group>"; };
 		A79740D55713A0D974950385 /* OpenHabit.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = OpenHabit.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		B0662758E894912B6B7DD97D /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		B0826794134F816640D3652E /* whats-new-dark-icon.mp4 */ = {isa = PBXFileReference; path = "whats-new-dark-icon.mp4"; sourceTree = "<group>"; };
 		B5AAC4418FB424D2DB5EBC0F /* IntentIntegrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IntentIntegrationTests.swift; sourceTree = "<group>"; };
 		B66D1CBBFE6BD88E034389B4 /* OpenHabitTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = OpenHabitTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		BD657C29628CD4F337145C30 /* SharedHabitViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedHabitViews.swift; sourceTree = "<group>"; };
@@ -264,6 +278,8 @@
 			children = (
 				08CE54FF173592E32D6B5418 /* Assets.xcassets */,
 				B0662758E894912B6B7DD97D /* PrivacyInfo.xcprivacy */,
+				B0826794134F816640D3652E /* whats-new-dark-icon.mp4 */,
+				941213CA66A945B63A5DD509 /* whats-new-today-widget.mp4 */,
 			);
 			name = Resources;
 			path = OpenHabit/Resources;
@@ -292,6 +308,7 @@
 				D403E24DB410F714097FFC5E /* SettingsView.swift */,
 				BD657C29628CD4F337145C30 /* SharedHabitViews.swift */,
 				070E2510E6BA27EFDCB2F81E /* SharedTogetherViews.swift */,
+				04F0DFAC836265540D0AE632 /* WhatsNew.swift */,
 			);
 			name = App;
 			path = OpenHabit/App;
@@ -309,10 +326,12 @@
 			isa = PBXGroup;
 			children = (
 				DC317774604784BA1C1D0DC3 /* DeleteConfirmationUITests.swift */,
+				81D64A1D0284FE7F1DEBF67C /* FeatureClipRecorder.swift */,
 				48EB354A3D7F83C66032EE69 /* HabitDetailUITests.swift */,
 				628DF07485DBFC431E79B585 /* ImportUITests.swift */,
 				1C291A010555B4B075CEA835 /* ScheduleUITests.swift */,
 				A5747915384329576A5C93E2 /* SharedHabitJoinUITests.swift */,
+				9DBFA5FC63445906206A9856 /* WhatsNewUITests.swift */,
 				629B9C172642BD503791ECE0 /* WidgetUITests.swift */,
 			);
 			path = OpenHabitUITests;
@@ -335,6 +354,7 @@
 			isa = PBXGroup;
 			children = (
 				B5AAC4418FB424D2DB5EBC0F /* IntentIntegrationTests.swift */,
+				5DE082E72F8FB1D790EA9CE2 /* WhatsNewTests.swift */,
 				8FE5AC14C1BFE87E3A8EBBEE /* WidgetLayoutTests.swift */,
 			);
 			path = OpenHabitTests;
@@ -559,6 +579,8 @@
 			files = (
 				81E8C3F77B421E5C6C5E3838 /* Assets.xcassets in Resources */,
 				D0F21A1DD851B73574D7D79E /* PrivacyInfo.xcprivacy in Resources */,
+				DB50CAFC411D62A080B9199C /* whats-new-dark-icon.mp4 in Resources */,
+				743A13E3A7F849E18F9F14D7 /* whats-new-today-widget.mp4 in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -568,6 +590,8 @@
 			files = (
 				0634E4F5AF2B1FD69F488A54 /* Assets.xcassets in Resources */,
 				19E250EACF64644EA639232E /* PrivacyInfo.xcprivacy in Resources */,
+				F7C6648B1A89E5F767CE3937 /* whats-new-dark-icon.mp4 in Resources */,
+				AB74C55829C5325199A7E4BA /* whats-new-today-widget.mp4 in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -623,10 +647,12 @@
 			buildActionMask = 2147483647;
 			files = (
 				83A045439E89FAD829C9A608 /* DeleteConfirmationUITests.swift in Sources */,
+				C6BB7B56BC6765BD01FD62C4 /* FeatureClipRecorder.swift in Sources */,
 				11A0CB4D232A50EA5BB4BED8 /* HabitDetailUITests.swift in Sources */,
 				EDC8C5667542AD1D62AD3F46 /* ImportUITests.swift in Sources */,
 				C3DFABBA53E99738AA6BACBB /* ScheduleUITests.swift in Sources */,
 				4CBC419B1F076F012192B70B /* SharedHabitJoinUITests.swift in Sources */,
+				6B9AE16FE2AE02D9FF1D011B /* WhatsNewUITests.swift in Sources */,
 				3E070FBB0EBC0DD82715AFAD /* WidgetUITests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -636,6 +662,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				108D38CA8C288B5A2393B0C0 /* IntentIntegrationTests.swift in Sources */,
+				1DE27869C711A46AE624F525 /* WhatsNewTests.swift in Sources */,
 				0B4CC8B373A3D9C257996AE1 /* WidgetLayoutTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -662,6 +689,7 @@
 				F035CB87B7BB03CE17FC3114 /* SharingStore.swift in Sources */,
 				4D00BB5FF29B8C4173E4A9FB /* TodayWidgetContent.swift in Sources */,
 				7526FDD0C8A8F55B5477C3BA /* WatchSync.swift in Sources */,
+				49C6743220DDC79F128D4A16 /* WhatsNew.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

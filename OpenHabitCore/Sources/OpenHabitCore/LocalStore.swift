@@ -9,10 +9,13 @@ import Glibc
 public struct LocalStore: Sendable {
     public let directory: URL
     public init(directory: URL) { self.directory = directory }
+    private var journalURL: URL { directory.appendingPathComponent("journal.json") }
+    /// False until the first write, which on a new install is the first launch's starter Habits.
+    public var exists: Bool { FileManager.default.fileExists(atPath: journalURL.path) }
     public func read() throws -> Journal {
         // Writers replace the file atomically. A reader sees a complete committed snapshot
         // without holding an app-group lock while iOS suspends background Watch sync.
-        let url = directory.appendingPathComponent("journal.json")
+        let url = journalURL
         guard FileManager.default.fileExists(atPath: url.path) else { return Journal() }
         return try JSONDecoder().decode(Journal.self, from: Data(contentsOf: url))
     }
@@ -37,7 +40,7 @@ public struct LocalStore: Sendable {
             guard flock(lock, LOCK_EX) == 0 else { throw HabitError.storageUnavailable }
         }
         try checkCancellation()
-        let url = directory.appendingPathComponent("journal.json")
+        let url = journalURL
         let original = try FileManager.default.fileExists(atPath: url.path) ? Data(contentsOf: url) : nil
         var journal = try original.map { try JSONDecoder().decode(Journal.self, from: $0) } ?? Journal()
         try checkCancellation()

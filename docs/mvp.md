@@ -262,7 +262,7 @@ The Settings screen contains only:
 - Export Backup.
 - Import (Open Habit or HabitKit).
 - Recovery Backups (restore, export, or delete local recovery files).
-- About Open Habit.
+- What's New, which reopens the screen shown after an update.
 - Delete All Data, with explicit confirmation and a warning that synchronized data will also be removed.
 
 The source-code link is added when the repository becomes public.

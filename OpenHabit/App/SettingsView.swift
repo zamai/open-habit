@@ -26,6 +26,7 @@ struct SettingsView: View {
     @State private var pending: PendingDataImport?
     @State private var deleting = false
     @State private var problem: String?
+    @State private var showingWhatsNew = false
     var body: some View {
         NavigationStack {
             Form {
@@ -82,6 +83,8 @@ struct SettingsView: View {
                     Button("Delete All Data", role: .destructive) { deleting = true }
                 }
                 Section {
+                    Button("What’s New") { showingWhatsNew = true }
+                        .sheet(isPresented: $showingWhatsNew) { WhatsNewView(releases: WhatsNew.available()) }
                     Link("Privacy Policy", destination: URL(string: "https://getopenhabit.com/privacy")!)
                     Link("Support", destination: URL(string: "https://getopenhabit.com/support")!)
                     Link("Source Code", destination: URL(string: "https://github.com/zamai/open-habit")!)

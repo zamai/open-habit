@@ -1,5 +1,38 @@
 # Releases
 
+## Release checklist
+
+`CHANGELOG.md` is the full record. What's New, the App Store text, the README and the website are written from it.
+
+**With each change people can notice**, in the same commit:
+
+- [ ] Add a line to the unreleased version in `CHANGELOG.md`. If someone suggested or reported it, thank them there with a link to their profile and the issue.
+- [ ] Update the README if it adds or changes a feature. The README describes `main`.
+
+**Before the TestFlight build that will go to the App Store:**
+
+- [ ] Choose the one to three changes worth showing and add them as Highlights at the top of `WhatsNew.releases` in `OpenHabit/App/WhatsNew.swift`. A release of only fixes gets no entry, and the app then opens as usual.
+- [ ] Give each Highlight a clip of the feature in use: add a test to `OpenHabitUITests/FeatureClipRecorder.swift` and run `scripts/clips/record.sh`. Put the MP4 in `OpenHabit/Resources`, and reuse it on the website and, as a GIF, in the README. Make the GIF with:
+
+  ```sh
+  ffmpeg -i OpenHabit/Resources/CLIP.mp4 -vf "fps=12,scale=280:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128[p];[b][p]paletteuse=dither=bayer:bayer_scale=4" docs/images/CLIP.gif
+  ```
+- [ ] Set `minimumOS` on a Highlight that needs a newer iOS than the app does.
+- [ ] Update from the previous App Store version on a device and check that What's New appears once.
+
+**When submitting to App Review:**
+
+- [ ] Write the App Store What's New text from the changelog, including the thanks.
+- [ ] Update `docs/store-description.txt` and the App Store description if a feature belongs there.
+- [ ] Replace "unreleased" in `CHANGELOG.md` with the date.
+
+**When the version is live on the App Store**, not before, because a push that touches `site/` deploys immediately:
+
+- [ ] Update `site/index.html` and `site/llms.txt`.
+- [ ] Reply on the GitHub issues the release answers, and close them.
+
+## How builds are made
+
 Open Habit is archived in Xcode Cloud, not on a GitHub-hosted macOS runner. The **TestFlight (Xcode Cloud)** GitHub Actions workflow is started by hand. It runs on a Linux runner and drives Xcode Cloud through the App Store Connect API, so it adds no macOS runner cost. A push, pull request or tag does not build or publish. A scheduled workflow retries Beta App Review for builds already uploaded to TestFlight.
 
 Run `bash scripts/ci/test.sh` locally before committing app changes. The Files round-trip and SpringBoard widget-install tests require separate local checks.

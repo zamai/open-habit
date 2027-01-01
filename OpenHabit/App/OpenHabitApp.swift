@@ -105,6 +105,8 @@ struct OpenHabitApp: App {
                     #if DEBUG && targetEnvironment(simulator)
                     if ProcessInfo.processInfo.arguments.contains("--layout-audit") || ProcessInfo.processInfo.arguments.contains("--website-demo") || ProcessInfo.processInfo.arguments.contains("--counter-demo") || ProcessInfo.processInfo.arguments.contains("--shared-counter-demo") || SharedHabitJoinPreview.isEnabled || ProcessInfo.processInfo.arguments.contains("--preview-shared-detail") || ProcessInfo.processInfo.arguments.contains("--preview-shared-member-detail") { return }
                     #endif
+                    // Before sync, which creates the store on a new install.
+                    model.unseenReleases = WhatsNew.unseen(hasData: (try? sharedStore().exists) ?? false)
                     model.reload()
                     // Shortcuts and widget buttons may have changed the store while the app was closed.
                     // Redraw now: the reload after sync can take long or never come if sync stalls.

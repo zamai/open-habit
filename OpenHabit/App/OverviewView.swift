@@ -22,6 +22,7 @@ struct OverviewView: View {
     @Environment(\.scenePhase) private var scenePhase
     @AppStorage("overviewCompact") private var compact = false
     @State private var sheet: AppSheet?
+    @State private var showingWhatsNew = false
     @State private var path: [UUID] = {
         #if DEBUG && targetEnvironment(simulator)
         if ProcessInfo.processInfo.arguments.contains("--open-demo-habit") {
@@ -144,6 +145,19 @@ struct OverviewView: View {
                     }
                 }
                 .interactiveDismissDisabled()
+            }
+            .task(id: model.unseenReleases.isEmpty) {
+                guard !model.unseenReleases.isEmpty else { return }
+                // Lets a widget link or an Invitation arrive first; What's New then waits for the next launch.
+                try? await Task.sleep(for: .seconds(0.6))
+                guard !Task.isCancelled, sheet == nil, path.isEmpty, !model.preparingShare, model.pendingJoin == nil else { return }
+                showingWhatsNew = true
+            }
+            .onChange(of: model.preparingShare) { _, preparing in
+                if preparing { showingWhatsNew = false }
+            }
+            .sheet(isPresented: $showingWhatsNew, onDismiss: { model.unseenReleases = [] }) {
+                WhatsNewView(releases: model.unseenReleases)
             }
             .onOpenURL { url in
                 guard url.scheme == "openhabit", url.host == "habit", let id = UUID(uuidString: url.lastPathComponent) else { return }

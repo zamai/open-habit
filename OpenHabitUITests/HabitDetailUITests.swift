@@ -463,12 +463,14 @@ final class HabitDetailUITests: XCTestCase {
         makeHittable(exercise)
         exercise.tap()
 
-        let yesterday = Calendar.current.date(byAdding: .day, value: -1, to: Date())!
+        // On the 1st, yesterday is in a month the calendar isn't showing, so use today.
+        let isFirstOfMonth = Calendar.current.component(.day, from: Date()) == 1
+        let day = Calendar.current.date(byAdding: .day, value: isFirstOfMonth ? 0 : -1, to: Date())!
         let formatter = DateFormatter()
         formatter.calendar = Calendar(identifier: .gregorian)
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.dateFormat = "yyyy-MM-dd"
-        let date = formatter.string(from: yesterday)
+        let date = formatter.string(from: day)
         let calendarDate = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", date + ",")).firstMatch
         makeHittable(calendarDate)
         let completionsBeforeTap = Int(calendarDate.label.split(separator: ",")[1].split(separator: " ")[0])!

@@ -18,6 +18,10 @@ The repository uses the five canonical triage label names without overrides. See
 
 This is a single-context repository. See `docs/agents/domain.md`.
 
+## Changelog and docs
+
+When a change is one people can notice, or when preparing a release, follow the [release checklist](docs/releases.md#release-checklist). It keeps `CHANGELOG.md`, What's New, the README, the App Store text and the website in step.
+
 ## TestFlight releases
 
 Before publishing to TestFlight or setting up local signing, read [docs/releases.md](docs/releases.md) for the publishing command, credential configuration, signing setup, and distribution checks.

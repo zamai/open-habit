@@ -180,9 +180,17 @@ These illustrations use sample Members rendered from the real SwiftUI components
 
 <img src="images/ui-glossary/app-settings.png" alt="App Settings with Appearance, First day of week, iCloud sync status, Archived Habits, backup, import, recovery, and Delete All Data, followed by Privacy Policy, Support, and Source Code links" width="340">
 
-**App Settings** is the screen titled **Settings**, opened from the gear in Overview. It contains Appearance, First day of week, Sync Status and Sync now, Archived Habits, Export Backup, Import, Recovery Backups, and Delete All Data, followed by links to the Privacy Policy, Support, and Source Code with the app version beneath them. These apply across the app rather than to one Habit.
+**App Settings** is the screen titled **Settings**, opened from the gear in Overview. It contains Appearance, First day of week, Sync Status and Sync now, Archived Habits, Export Backup, Import, Recovery Backups, and Delete All Data, followed by What's New and links to the Privacy Policy, Support, and Source Code with the app version beneath them. These apply across the app rather than to one Habit.
 
 **Archived Habits** is the list of preserved Habits excluded from Overview and widgets. **Recovery Backups** is the list of local recovery snapshots. **Import Confirmation** is the preview and choice of Add New Habits or Replace All Data before a Data Import is applied.
+
+## What's New
+
+| Canonical name | Meaning and behavior |
+| --- | --- |
+| What's New | The sheet that opens over Overview once after an update that added something worth showing. New installs don't see it. If the app was opened from an Invitation or a widget, it waits for the next launch. The What's New row in App Settings opens it again. Avoid “splash screen,” “onboarding,” or “changelog” for this sheet. |
+| Highlight | One feature in What's New: a Feature Clip, title, short text, and steps to find it. Next moves on; Done closes the sheet after the last one. Someone who skipped releases sees the Highlights of each, newest first. |
+| Feature Clip | The muted, looping recording in a phone outline. With Reduce Motion, or video autoplay off, it shows the finished result and plays once when tapped. |
 
 ## Home Screen Widgets
 
@@ -225,6 +233,7 @@ The Today Widget images are cropped from a Simulator Home Screen. The other widg
 | Habit Settings, Emoji Picker, Custom Emoji, Habit Actions | `OpenHabit/App/HabitEditor.swift` (`HabitEditor`, `HabitEmojiPicker`, `CustomEmojiPicker`) |
 | Members Section, Member Progress, Sharing Controls, Share Setup, Join Flow | `OpenHabit/App/SharedHabitViews.swift` |
 | App Settings, Archived Habits, Recovery Backups, Import Confirmation | `OpenHabit/App/SettingsView.swift` |
+| What's New, Highlight, Feature Clip | `OpenHabit/App/WhatsNew.swift` (`WhatsNew`, `WhatsNewView`, `PhoneClip`) |
 | Home Screen Widgets and Recent Days Strip | `OpenHabit/Shared/HabitWidgetContent.swift`, `OpenHabit/Widgets/OpenHabitWidgets.swift` |
 | Today Widget, Today Ring | `OpenHabit/Shared/TodayWidgetContent.swift` (`TodayWidgetContent`, `TodayLayout`, `TodayRing`) |
 
